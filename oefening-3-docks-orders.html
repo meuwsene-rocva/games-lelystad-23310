@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oefening 3 · Uitgaande Orders & Docks · MBO College Lelystad</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D84000'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='15' fill='%23FFFFFF'%3EFB%3C/text%3E%3C/svg%3E">
+  
+  
+  
+  <style>
+:root {
+  --brand-orange: #D84000;
+  --brand-orange-hover: #C12800;
+  --brand-orange-soft: #FFF3EE;
+  --text-main: #36404D;
+  --text-muted: #5A6577;
+  --bg-page: #F4F5F7;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #DCE2E8;
+  --border-strong: #B4C0CC;
+
+  /* Vaktechnische & statuskleuren (gescheiden van merkkleuren) */
+  --status-ok: #166534;
+  --status-ok-bg: #ECFDF5;
+  --status-ok-border: #22C55E;
+  --status-warn: #92400E;
+  --status-warn-bg: #FFFBEB;
+  --status-warn-border: #F59E0B;
+  --status-danger: #991B1B;
+  --status-danger-bg: #FEF2F2;
+  --status-danger-border: #DC2626;
+  --status-info: #1E40AF;
+  --status-info-bg: #EFF6FF;
+  --status-info-border: #3B82F6;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(54, 64, 77, 0.08);
+  --shadow-md: 0 6px 18px rgba(54, 64, 77, 0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 15.5px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Figtree', Helvetica, Arial, sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-page);
+  line-height: 1.48;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button, select, input, textarea {
+  font-family: inherit;
+  font-size: 0.93rem;
+  color: var(--text-main);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--brand-orange);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header (statisch: nooit zwevend over de werkplek) */
+.app-header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 20px;
+  position: static;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.logo-wrap {
+  background: #FFFFFF;
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.college-logo {
+  height: 42px;
+  width: auto;
+  display: block;
+}
+
+.header-kicker {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.header-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.22;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-main {
+  flex: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 18px 28px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  line-height: 1.2;
+}
+
+.btn:hover:not(:disabled) {
+  background: #EDF1F5;
+  border-color: #8E9DAA;
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-orange-hover);
+  border-color: var(--brand-orange-hover);
+  color: #FFFFFF;
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 0.85rem;
+}
+
+.btn-toggle[aria-pressed="true"] {
+  background: #E7EEF6;
+  border-color: var(--text-main);
+}
+
+.btn-practice[aria-pressed="true"] {
+  background: var(--status-info-bg);
+  border-color: var(--status-info-border);
+  color: var(--status-info);
+}
+
+/* Layout helpers */
+.stack-xs { display: flex; flex-direction: column; gap: 6px; }
+.stack-sm { display: flex; flex-direction: column; gap: 10px; }
+.stack-md { display: flex; flex-direction: column; gap: 14px; }
+.row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* 70/30 Split Workbench (geïnspireerd op directe werkplek-indeling) */
+.workbench-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.workbench-split.is-zoomed {
+  grid-template-columns: 1fr;
+}
+
+.stage-col, .side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-tight { padding: 11px 13px; }
+
+/* Workbench frame (stage + strip + tray) */
+.bench-frame {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.bench-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #F8FAFC;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.bench-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bench-kicker::before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--brand-orange);
+}
+
+.bench-canvas {
+  padding: 10px 12px;
+  background: #EEF2F6;
+}
+
+.bench-canvas svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.bench-tray {
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  background: #EDF1F5;
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+}
+
+.pill-kd { background: #FFFFFF; border-color: var(--border-strong); }
+.pill-ok { background: var(--status-ok-bg); color: var(--status-ok); border-color: var(--status-ok-border); }
+.pill-warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: var(--status-warn-border); }
+.pill-danger { background: var(--status-danger-bg); color: var(--status-danger); border-color: var(--status-danger-border); }
+.pill-info { background: var(--status-info-bg); color: var(--status-info); border-color: var(--status-info-border); }
+
+/* Sidebar brief & safety */
+.brief-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--brand-orange);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.brief-title {
+  margin: 0 0 4px;
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+
+.safety-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--status-warn-bg);
+  border: 1.5px solid var(--status-warn-border);
+  color: var(--status-warn);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.84rem;
+}
+
+.safety-strip strong { color: #78350F; }
+
+/* Single-source-of-truth top feedback banner */
+.feedback-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-size: 0.89rem;
+  border: 1.5px solid var(--border-subtle);
+  background: #FFFFFF;
+}
+
+.feedback-box .fb-icon {
+  font-size: 1.1rem;
+  line-height: 1.25;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.feedback-ok { background: var(--status-ok-bg); border-color: var(--status-ok-border); color: var(--status-ok); }
+.feedback-warn { background: var(--status-warn-bg); border-color: var(--status-warn-border); color: var(--status-warn); }
+.feedback-danger { background: var(--status-danger-bg); border-color: var(--status-danger-border); color: var(--status-danger); font-weight: 600; }
+.feedback-info { background: var(--status-info-bg); border-color: var(--status-info-border); color: var(--status-info); }
+
+/* Sidebar Checklist (Aart Jan-stijl voortgang + foutbadge per stap) */
+.step-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: #F8FAFC;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.step-row.is-done {
+  background: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+  color: var(--status-ok);
+  font-weight: 600;
+}
+
+.step-row.is-active {
+  background: var(--brand-orange-soft);
+  border-color: var(--brand-orange);
+  font-weight: 700;
+}
+
+.step-row.is-danger {
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  color: var(--status-danger);
+  font-weight: 700;
+}
+
+/* KPI mini grid inside sidebar or header */
+.kpi-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kpi-tile {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.kpi-tile.span-2 { grid-column: span 2; }
+.kpi-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+.kpi-value { font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-top: 1px; }
+.kpi-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+.kpi-tile.is-ok { border-color: var(--status-ok-border); background: var(--status-ok-bg); }
+.kpi-tile.is-ok .kpi-value { color: var(--status-ok); }
+.kpi-tile.is-warn { border-color: var(--status-warn-border); background: var(--status-warn-bg); }
+.kpi-tile.is-warn .kpi-value { color: var(--status-warn); }
+.kpi-tile.is-danger { border-color: var(--status-danger-border); background: var(--status-danger-bg); }
+.kpi-tile.is-danger .kpi-value { color: var(--status-danger); }
+
+.bar-track {
+  height: 8px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #2563EB;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.2s ease;
+}
+
+.bar-fill.ok { background: #16A34A; }
+.bar-fill.warn { background: #D97706; }
+.bar-fill.danger { background: #DC2626; }
+
+/* Tactile Tray Cards (pallets, staff magnets, shipment tokens) */
+.tray-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.token-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.token-card:hover {
+  border-color: var(--text-main);
+  background: #F8FAFC;
+  transform: translateY(-1px);
+}
+
+.token-card.selected {
+  border-color: var(--brand-orange);
+  background: var(--brand-orange-soft);
+  box-shadow: 0 0 0 2.5px rgba(216, 64, 0, 0.22);
+}
+
+.token-card.placed {
+  background: #F8FAFC;
+  border-style: dashed;
+}
+
+.token-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.token-meta {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+/* SVG interactive hit targets & functional animations */
+.svg-hit {
+  cursor: pointer;
+  transition: filter 0.14s ease, opacity 0.14s ease;
+}
+
+.svg-hit:hover { filter: brightness(0.96); }
+.svg-hit:focus-visible { outline: none; }
+.svg-hit:focus-visible rect:first-of-type,
+.svg-hit:focus-visible circle:first-of-type {
+  stroke: #D84000 !important;
+  stroke-width: 3.2 !important;
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.58; }
+}
+
+.route-flow {
+  stroke-dasharray: 8 6;
+  animation: dashFlow 1.15s linear infinite;
+}
+
+.pulse-alert {
+  animation: pulseSoft 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-flow, .pulse-alert { animation: none; }
+}
+
+/* Choice buttons (begeleiding / maatregelen / meldklembord) */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.choice-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.choice-btn:hover:not(:disabled) {
+  background: #F8FAFC;
+  border-color: var(--text-main);
+}
+
+.choice-btn.is-selected {
+  border-color: var(--brand-orange);
+  background: var(--brand-orange-soft);
+}
+
+.choice-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 6px;
+  background: #EDF1F5;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Inputs & selects */
+.field-select, .field-input {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  width: 100%;
+}
+
+/* Help panel */
+.help-panel {
+  background: #FFFFFF;
+  border: 1.5px solid var(--status-info-border);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  box-shadow: var(--shadow-md);
+}
+
+.help-panel[hidden] { display: none; }
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.help-item {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.85rem;
+}
+
+.help-item h4 { margin: 0 0 4px; font-size: 0.89rem; }
+
+/* Phase navigation (Praktijkproef) */
+.phase-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.phase-tab {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.84rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.phase-tab.active { border-color: var(--brand-orange); background: var(--brand-orange-soft); }
+.phase-tab.done { border-color: var(--status-ok-border); }
+.phase-tab-sub { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+
+/* Ripple bar */
+.ripple-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+/* Menu Hero & Cards */
+.menu-hero {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  align-items: stretch;
+}
+
+.menu-hero-copy {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.menu-hero-art {
+  background: #EAF0F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.menu-hero-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.game-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.game-card.is-exam { border-color: var(--brand-orange); border-width: 2px; }
+.game-card h3 { margin: 5px 0 3px; font-size: 1.05rem; }
+.game-card p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+
+/* Certificate */
+.certificate-sheet {
+  background: #FFFFFF;
+  border: 3px solid var(--brand-orange);
+  border-radius: var(--radius-md);
+  padding: 26px 30px;
+  max-width: 820px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-md);
+}
+
+.cert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 2px solid var(--border-subtle);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.cert-box {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+
+.app-footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 11px 18px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Embed mode (?embed=true or inside iframe) */
+body.is-embed .app-footer,
+body.is-embed .hide-in-embed { display: none !important; }
+body.is-embed .app-header { padding: 6px 14px; }
+body.is-embed .college-logo { height: 34px; }
+body.is-embed .app-main { padding: 10px 12px 18px; }
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 980px) {
+  .workbench-split, .menu-hero { grid-template-columns: 1fr; }
+  .phase-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .app-header { padding: 8px 12px; }
+  .app-main { padding: 10px; }
+  .college-logo { height: 34px; }
+  .cert-grid { grid-template-columns: 1fr; }
+}
+
+/* Print / PDF */
+@media print {
+  body { background: #FFFFFF !important; }
+  .app-header, .app-footer, .no-print, .help-panel { display: none !important; }
+  .app-main { padding: 0 !important; max-width: none !important; }
+  .certificate-sheet {
+    border: 2px solid #D84000 !important;
+    box-shadow: none !important;
+    padding: 20px !important;
+    max-width: none !important;
+    break-inside: avoid;
+  }
+  .field-input {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-bottom: 1.5px solid #36404D !important;
+    border-radius: 0 !important;
+    padding-left: 0 !important;
+    font-weight: 700 !important;
+    font-size: 1.1rem !important;
+  }
+}
+
+  </style>
+<style>:focus-visible{outline:3px solid #005297;outline-offset:3px;box-shadow:0 0 0 3px #fff} #sl-docent[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}</style></head>
+<body><style>@media print{#sl-docent{display:none!important}}</style><div id="sl-docent" hidden style="box-sizing:border-box;width:100%;flex:0 0 auto;background:#f6f8fa;color:#142942;line-height:1.5;text-align:center;padding:6px 12px;border-bottom:1px solid #dee4ee;font:600 14px/1.5 system-ui,sans-serif"><a href="./" style="color:#134677;text-decoration:underline;font:inherit">Alle oefeningen</a><a href="embedcodes.html" style="color:#134677;text-decoration:underline;font:inherit;margin-inline:12px">Canvas-embedcodes en links</a></div><script>if(window.top===window.self&&new URLSearchParams(location.search).get('embed')!=='true')document.getElementById('sl-docent').hidden=false;</script>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="logo-wrap">
+          <img src="data:image/png;base64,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" alt="MBO College Lelystad" class="college-logo" width="170" height="76">
+        </div>
+        <div class="header-title-wrap">
+          <div class="header-kicker">KD 23310 · Logistiek supervisor (25776) · FlevoBike DC</div>
+          <h1 class="header-title">Oefening 3 · Uitgaande Orders & Dockplanning</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        
+        <button type="button" class="btn btn-sm btn-toggle" id="btn-help" aria-expanded="false" aria-controls="help-panel">? Hulp &amp; vaktaal</button>
+        <button type="button" class="btn btn-sm btn-toggle" id="btn-sound" aria-pressed="true">🔊 Geluid: aan</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <aside id="help-panel" class="help-panel" hidden aria-label="Hulp en vaktaal" style="margin-bottom:14px;"></aside>
+    <div id="app-root"></div>
+  </main>
+
+  <footer class="app-footer">
+    MBO College Lelystad · ROC van Flevoland · KD 23310 Management transport en logistiek · Profiel P2 Logistiek supervisor (25776) · Alleen fictieve gegevens (FlevoBike DC)
+  </footer>
+
+  <script>
+/* Core utilities, reusable rich SVG defs/icons, embed mode, Web Audio, shared layout state */
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'flevobike_dc_kd23310_v1';
+
+  const DEFAULT_STATE = {
+    layout: {
+      avgPickMin: 3.1,
+      dockTransferMin: 12,
+      fastZone: 'A1',
+      bufferZone: 'E1',
+      routing: 'rechtsom',
+      label: 'Standaard FlevoBike DC (A-fietsen in Vak A1 bij expeditie)',
+      fromGame1: false
+    },
+    completed: {}
+  };
+
+  function loadState() {
+    try {
+      const raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const parsed = JSON.parse(raw);
+      return {
+        layout: Object.assign({}, DEFAULT_STATE.layout, parsed.layout || {}),
+        completed: Object.assign({}, parsed.completed || {})
+      };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+
+  function saveState(state) {
+    try {
+      if (global.localStorage) global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    global.__flevoState = state;
+  }
+
+  function getState() {
+    if (!global.__flevoState) global.__flevoState = loadState();
+    return global.__flevoState;
+  }
+
+  function updateLayoutImpact(layoutObj) {
+    const st = getState();
+    st.layout = Object.assign({}, st.layout, layoutObj, { fromGame1: true });
+    saveState(st);
+  }
+
+  function markCompleted(gameId, info) {
+    const st = getState();
+    st.completed[gameId] = Object.assign({ done: true, timestamp: Date.now() }, info || {});
+    saveState(st);
+  }
+
+  function isEmbedMode() {
+    let paramEmbed = false;
+    try {
+      const sp = new URLSearchParams(global.location.search);
+      paramEmbed = sp.get('embed') === 'true' || sp.get('embed') === '1';
+    } catch (e) {}
+    let inFrame = false;
+    try { inFrame = global.self !== global.top; } catch (e) { inFrame = true; }
+    return paramEmbed || inFrame;
+  }
+
+  function applyEmbedMode() {
+    if (isEmbedMode()) document.body.classList.add('is-embed');
+  }
+
+  const Sound = {
+    enabled: true,
+    ctx: null,
+    initCtx() {
+      if (!this.ctx && (global.AudioContext || global.webkitAudioContext)) {
+        const AC = global.AudioContext || global.webkitAudioContext;
+        try { this.ctx = new AC(); } catch (e) {}
+      }
+    },
+    tone(freq, duration, type, vol) {
+      if (!this.enabled) return;
+      this.initCtx();
+      if (!this.ctx) return;
+      try {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol || 0.045, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + (duration || 0.13));
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + (duration || 0.13));
+      } catch (e) {}
+    },
+    click() { this.tone(540, 0.055, 'sine', 0.028); },
+    ok() {
+      this.tone(523, 0.10, 'sine', 0.042);
+      setTimeout(() => this.tone(659, 0.14, 'sine', 0.042), 85);
+    },
+    warn() { this.tone(330, 0.13, 'triangle', 0.042); },
+    danger() {
+      this.tone(220, 0.13, 'sawtooth', 0.036);
+      setTimeout(() => this.tone(180, 0.17, 'sawtooth', 0.036), 110);
+    }
+  };
+
+  function bindHeaderControls(helpHtml) {
+    const soundBtn = document.getElementById('btn-sound');
+    if (soundBtn) {
+      const syncLabel = () => {
+        soundBtn.setAttribute('aria-pressed', Sound.enabled ? 'true' : 'false');
+        soundBtn.textContent = Sound.enabled ? '🔊 Geluid: aan' : '🔇 Geluid: uit';
+      };
+      syncLabel();
+      soundBtn.onclick = () => {
+        Sound.enabled = !Sound.enabled;
+        syncLabel();
+        if (Sound.enabled) Sound.click();
+      };
+    }
+
+    const helpBtn = document.getElementById('btn-help');
+    const helpPanel = document.getElementById('help-panel');
+    if (helpBtn && helpPanel) {
+      if (helpHtml !== undefined) helpPanel.innerHTML = helpHtml;
+      helpBtn.onclick = () => {
+        const isHidden = helpPanel.hasAttribute('hidden');
+        if (isHidden) {
+          helpPanel.removeAttribute('hidden');
+          helpBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          helpPanel.setAttribute('hidden', '');
+          helpBtn.setAttribute('aria-expanded', 'false');
+        }
+        Sound.click();
+      };
+    }
+  }
+
+  function setHelpContent(html) {
+    const helpPanel = document.getElementById('help-panel');
+    if (helpPanel) {
+      helpPanel.innerHTML = html;
+      const closeBtn = helpPanel.querySelector('[data-close-help]');
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          helpPanel.setAttribute('hidden', '');
+          const helpBtn = document.getElementById('btn-help');
+          if (helpBtn) helpBtn.setAttribute('aria-expanded', 'false');
+        };
+      }
+    }
+  }
+
+  function shuffleArray(arr, seedOffset) {
+    const copy = arr.slice();
+    let s = (Date.now() % 997) + (seedOffset || 17) * 31;
+    for (let i = copy.length - 1; i > 0; i--) {
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      const j = s % (i + 1);
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function feedbackHtml(kind, title, text, hintText) {
+    const map = {
+      ok: { cls: 'feedback-ok', icon: '✓' },
+      warn: { cls: 'feedback-warn', icon: '⚠' },
+      danger: { cls: 'feedback-danger', icon: '⛔' },
+      info: { cls: 'feedback-info', icon: 'ℹ' }
+    };
+    const cfg = map[kind] || map.info;
+    let extra = '';
+    if (hintText) {
+      extra = `<div style="margin-top:5px;"><details><summary style="cursor:pointer;font-weight:600;">Hint bekijken</summary><div style="margin-top:3px;font-weight:400;">${hintText}</div></details></div>`;
+    }
+    return `<div class="feedback-box ${cfg.cls}" role="status" aria-live="polite">
+      <span class="fb-icon" aria-hidden="true">${cfg.icon}</span>
+      <div><strong>${escapeHtml(title)}</strong><div style="font-weight:400;margin-top:1px;">${text}</div>${extra}</div>
+    </div>`;
+  }
+
+  function stepListHtml(steps) {
+    return `<ul class="step-list">${steps.map(st => {
+      const cls = st.danger ? 'is-danger' : (st.done ? 'is-done' : (st.active ? 'is-active' : ''));
+      const mark = st.danger ? '⛔' : (st.done ? '✓' : '○');
+      const errBadge = st.errors > 0 ? `<span class="pill pill-warn">${st.errors} ${st.errors === 1 ? 'fout' : 'fouten'}</span>` : '';
+      return `<li class="step-row ${cls}"><span><span aria-hidden="true" style="margin-right:6px;">${mark}</span>${escapeHtml(st.label)}</span>${errBadge}</li>`;
+    }).join('')}</ul>`;
+  }
+
+  // Reusable rich SVG material gradients, patterns & drop-shadow filter (inspired by tactile workshop style)
+  function svgDefs(prefix, arrowColor) {
+    const p = prefix || 'fl';
+    const ac = arrowColor || '#16A34A';
+    return `<defs>
+      <linearGradient id="${p}-floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E7ECF0"/>
+        <stop offset="100%" stop-color="#D2DCE4"/>
+      </linearGradient>
+      <linearGradient id="${p}-steel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5B6B7C"/>
+        <stop offset="50%" stop-color="#3F4E5E"/>
+        <stop offset="100%" stop-color="#2B3744"/>
+      </linearGradient>
+      <linearGradient id="${p}-wood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E3BA86"/>
+        <stop offset="100%" stop-color="#BA8246"/>
+      </linearGradient>
+      <linearGradient id="${p}-box" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#DFB888"/>
+        <stop offset="100%" stop-color="#B98249"/>
+      </linearGradient>
+      <linearGradient id="${p}-paper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#F5F7FA"/>
+      </linearGradient>
+      <linearGradient id="${p}-lcd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#D7E7CD"/>
+        <stop offset="100%" stop-color="#BBD3AD"/>
+      </linearGradient>
+      <pattern id="${p}-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+        <path d="M28 0H0V28" fill="none" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="1"/>
+      </pattern>
+      <pattern id="${p}-hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="7" height="14" fill="#FACC15"/>
+        <rect x="7" width="7" height="14" fill="#334155"/>
+      </pattern>
+      <filter id="${p}-sh" x="-15%" y="-15%" width="130%" height="140%">
+        <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#1E293B" flood-opacity="0.16"/>
+      </filter>
+      <marker id="${p}-arr" markerWidth="5.5" markerHeight="5.5" refX="4.2" refY="2.75" orient="auto">
+        <path d="M0,0 L5.5,2.75 L0,5.5 Z" fill="${ac}"/>
+      </marker>
+    </defs>`;
+  }
+
+  // Stylized bicycle mini-icon for SVG crates/zones
+  function bikeMiniSvg(x, y, color) {
+    const c = color || '#0F766E';
+    return `<g transform="translate(${x} ${y})">
+      <circle cx="5" cy="12" r="4.2" fill="none" stroke="#1E293B" stroke-width="1.6"/>
+      <circle cx="21" cy="12" r="4.2" fill="none" stroke="#1E293B" stroke-width="1.6"/>
+      <path d="M5 12 L11 5 L18 5 L21 12 M11 5 L13 12 L5 12 M17 3 L20 3" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`;
+  }
+
+  // Stylized colleague avatar SVG (for team magnet cards & floor scene)
+  function avatarSvg(cx, cy, shirtColor, skinColor, hasVest) {
+    const skin = skinColor || '#EBB48E';
+    const shirt = hasVest ? '#FACC15' : (shirtColor || '#3B82F6');
+    return `<g>
+      <circle cx="${cx}" cy="${cy - 8}" r="9.5" fill="${skin}" stroke="#7C4D34" stroke-width="1"/>
+      <path d="M ${cx - 8} ${cy - 11} C ${cx - 7} ${cy - 19} ${cx + 7} ${cy - 19} ${cx + 8} ${cy - 11} Z" fill="#334155"/>
+      <path d="M ${cx - 14} ${cy + 15} C ${cx - 13} ${cy + 2} ${cx + 13} ${cy + 2} ${cx + 14} ${cy + 15} Z" fill="${shirt}" stroke="#334155" stroke-width="1"/>
+      ${hasVest ? `<line x1="${cx - 9}" y1="${cy + 7}" x2="${cx + 9}" y2="${cy + 7}" stroke="#FFFFFF" stroke-width="2"/><line x1="${cx - 11}" y1="${cy + 11.5}" x2="${cx + 11}" y2="${cy + 11.5}" stroke="#FFFFFF" stroke-width="2"/>` : ''}
+    </g>`;
+  }
+
+  // Mini floorplan SVG showing active space layout impact
+  function renderMiniLoodsSvg(layout) {
+    const legacyMap = { Z1: 'A1', Z2: 'B1', Z3: 'C1', Z4: 'D1', BUF: 'E1' };
+    const fast = legacyMap[layout.fastZone] || layout.fastZone || 'A1';
+    const buf = legacyMap[layout.bufferZone] || layout.bufferZone || 'E1';
+    const isOptimal = layout.avgPickMin <= 3.3;
+    const strokeCol = isOptimal ? '#16A34A' : '#D97706';
+    const lineStartX = fast === 'A1' ? 222 : fast === 'B1' ? 158 : fast === 'C1' ? 95 : 33;
+    return `<svg viewBox="0 0 320 88" aria-label="Overzicht ruimtekeuze FlevoBike DC" style="max-width:270px;height:auto;border:1px solid #DCE2E8;border-radius:8px;background:#F8FAFC;">
+      <rect x="6" y="7" width="54" height="33" rx="4" fill="${fast === 'D1' ? '#DBEAFE' : '#E2E8F0'}" stroke="#64748B" />
+      <text x="33" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak D1</text>
+      <text x="33" y="33" text-anchor="middle" font-size="7.2" fill="#475569">${fast === 'D1' ? 'A-snell.' : 'Achter'}</text>
+
+      <rect x="68" y="7" width="54" height="33" rx="4" fill="${fast === 'C1' ? '#DBEAFE' : '#E2E8F0'}" stroke="#64748B" />
+      <text x="95" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak C1</text>
+      <text x="95" y="33" text-anchor="middle" font-size="7.2" fill="#475569">${fast === 'C1' ? 'A-snell.' : 'Midden'}</text>
+
+      <rect x="130" y="7" width="56" height="33" rx="4" fill="${fast === 'B1' ? '#DCFCE7' : '#E2E8F0'}" stroke="${fast === 'B1' ? '#16A34A' : '#64748B'}" stroke-width="${fast === 'B1' ? 2 : 1}" />
+      <text x="158" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak B1</text>
+      <text x="158" y="33" text-anchor="middle" font-size="7.2" fill="${fast === 'B1' ? '#166534' : '#475569'}">${fast === 'B1' ? 'A-snell.' : 'Voor'}</text>
+
+      <rect x="194" y="7" width="56" height="33" rx="4" fill="${fast === 'A1' ? '#DCFCE7' : '#E2E8F0'}" stroke="${fast === 'A1' ? '#16A34A' : '#64748B'}" stroke-width="${fast === 'A1' ? 2 : 1}"/>
+      <text x="222" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak A1</text>
+      <text x="222" y="33" text-anchor="middle" font-size="7.2" fill="${fast === 'A1' ? '#166534' : '#475569'}">${fast === 'A1' ? 'A-snell.' : 'Vooraan'}</text>
+
+      <rect x="258" y="7" width="56" height="74" rx="4" fill="${buf === 'E1' ? '#EFF6FF' : '#FEF3C7'}" stroke="#334155" />
+      <text x="286" y="31" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Docks</text>
+      <text x="286" y="45" text-anchor="middle" font-size="8" fill="#475569">1 · 2 · 3</text>
+      <text x="286" y="66" text-anchor="middle" font-size="7.2" fill="#1E40AF">${buf === 'E1' ? 'Vak E1 ✓' : 'Verre buf'}</text>
+
+      <line x1="${lineStartX}" y1="50" x2="252" y2="50" stroke="${strokeCol}" stroke-width="2.8" class="route-flow" />
+      <polygon points="256,50 248,45.5 248,54.5" fill="${strokeCol}" />
+      <text x="132" y="73" text-anchor="middle" font-size="8.3" font-weight="600" fill="#36404D">Picktijd: ${layout.avgPickMin.toFixed(1).replace('.', ',')} min/fiets · Dockaanvoer: ${layout.dockTransferMin} min</text>
+    </svg>`;
+  }
+
+  global.FlevoCore = {
+    getState,
+    saveState,
+    updateLayoutImpact,
+    markCompleted,
+    isEmbedMode,
+    applyEmbedMode,
+    Sound,
+    bindHeaderControls,
+    setHelpContent,
+    shuffleArray,
+    escapeHtml,
+    feedbackHtml,
+    stepListHtml,
+    svgDefs,
+    bikeMiniSvg,
+    avatarSvg,
+    renderMiniLoodsSvg
+  };
+})(window);
+
+
+/* Oefening 3 (v3.0): Expeditie-Dockbord met WMS Pakbon-scanner, neutrale voertuigspecs, gekoppelde wielkeggen & Variant C dockblokkade */
+(function (global) {
+  'use strict';
+
+  const TIME_SLOTS = [
+    { id: 'S1', label: '11:30–12:30', startMin: 690 },
+    { id: 'S2', label: '12:45–13:45', startMin: 765 },
+    { id: 'S3', label: '14:00–15:00', startMin: 840 }
+  ];
+
+  const DOCKS = [
+    { id: 'D1', name: 'Dock 1', type: 'bakwagen', desc: 'Laadklep' },
+    { id: 'D2', name: 'Dock 2', type: 'bakwagen', desc: 'Laadklep' },
+    { id: 'D3', name: 'Dock 3', type: 'trailer', desc: 'Dockleveller' }
+  ];
+
+  const VARIANTS = [
+    {
+      id: 'v1',
+      label: 'Variant A · Piekmiddag (20 dealerorders)',
+      blockedCell: null,
+      brief: 'Plan alle 6 zendingen (20 orders) op het dockbord, controleer de zendingen zelf met de WMS Pakbon-scanner op aantallen, zet de wielkeggen vast op bezette docks en haal ≥ 95% volledig & op tijd.',
+      shipments: [
+        { id: 'o1', short: 'GooiCycle', dealer: 'GooiCycle Hilversum', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '12:30', cutoffMin: 750, loadBaseMin: 34, orderedBikes: 18, stagedBikes: 18 },
+        { id: 'o2', short: 'FietsHuis', dealer: 'FietsHuis Almere', orders: 4, pallets: 8, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '12:40', cutoffMin: 760, loadBaseMin: 36, orderedBikes: 24, stagedBikes: 23, sourceLoc: 'Vak C1' },
+        { id: 'o3', short: 'NoordBike', dealer: 'NoordBike Zwolle', orders: 4, pallets: 12, vehicle: 'trailer', spec: '13,6 m oplegger · leveller', cutoff: '13:45', cutoffMin: 825, loadBaseMin: 40, orderedBikes: 36, stagedBikes: 36 },
+        { id: 'o4', short: 'PolderRijwiel', dealer: 'PolderRijwiel Dronten', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '13:50', cutoffMin: 830, loadBaseMin: 32, orderedBikes: 18, stagedBikes: 18 },
+        { id: 'o5', short: 'Veluwe', dealer: 'Veluwe Tweewielers Harderwijk', orders: 3, pallets: 10, vehicle: 'trailer', spec: '13,6 m oplegger · leveller', cutoff: '15:00', cutoffMin: 900, loadBaseMin: 38, orderedBikes: 30, stagedBikes: 30 },
+        { id: 'o6', short: 'StadFiets', dealer: 'StadFiets Lelystad', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '15:05', cutoffMin: 905, loadBaseMin: 30, orderedBikes: 16, stagedBikes: 16 }
+      ]
+    },
+    {
+      id: 'v2',
+      label: 'Variant B · Vervroegde oplegger Zwolle (cut-off 12:30)',
+      blockedCell: null,
+      brief: 'NoordBike Zwolle meldt een vervroegde cut-off (12:30). Plan de 6 ritten scherp, spoor zelf het pakbon-verschil op met de scanner en borg de wielkeggen voor ≥ 95% OTIF.',
+      shipments: [
+        { id: 'o1', short: 'NoordBike', dealer: 'NoordBike Zwolle', orders: 4, pallets: 12, vehicle: 'trailer', spec: '13,6 m oplegger · leveller', cutoff: '12:30', cutoffMin: 750, loadBaseMin: 40, orderedBikes: 36, stagedBikes: 36 },
+        { id: 'o2', short: 'GooiCycle', dealer: 'GooiCycle Hilversum', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '12:35', cutoffMin: 755, loadBaseMin: 34, orderedBikes: 18, stagedBikes: 18 },
+        { id: 'o3', short: 'PolderRijwiel', dealer: 'PolderRijwiel Dronten', orders: 4, pallets: 8, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '13:45', cutoffMin: 825, loadBaseMin: 34, orderedBikes: 22, stagedBikes: 20, sourceLoc: 'Vak B1' },
+        { id: 'o4', short: 'FietsHuis', dealer: 'FietsHuis Almere', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '13:50', cutoffMin: 830, loadBaseMin: 32, orderedBikes: 18, stagedBikes: 18 },
+        { id: 'o5', short: 'Veluwe', dealer: 'Veluwe Tweewielers Harderwijk', orders: 3, pallets: 10, vehicle: 'trailer', spec: '13,6 m oplegger · leveller', cutoff: '15:00', cutoffMin: 900, loadBaseMin: 38, orderedBikes: 30, stagedBikes: 30 },
+        { id: 'o6', short: 'StadFiets', dealer: 'StadFiets Lelystad', orders: 3, pallets: 5, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '15:10', cutoffMin: 910, loadBaseMin: 30, orderedBikes: 15, stagedBikes: 15 }
+      ]
+    },
+    {
+      id: 'v3',
+      label: 'Variant C · Dock 2 bezet in Slot 1 (verlate levering)',
+      blockedCell: 'D2-S1',
+      brief: 'Door een verlate inkomende vracht is Dock 2 in Slot 1 (11:30–12:30) niet beschikbaar. Herplan de 6 zendingen (20 orders), scan de pakbonnen op manco’s en borg de wielkeggen.',
+      shipments: [
+        { id: 'o1', short: 'Eemland', dealer: 'Eemland Bikes Amersfoort', orders: 4, pallets: 7, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '12:30', cutoffMin: 750, loadBaseMin: 34, orderedBikes: 20, stagedBikes: 20 },
+        { id: 'o2', short: 'Veluwe', dealer: 'Veluwe Tweewielers Harderwijk', orders: 4, pallets: 11, vehicle: 'trailer', spec: '13,6 m oplegger · leveller', cutoff: '12:35', cutoffMin: 755, loadBaseMin: 38, orderedBikes: 32, stagedBikes: 31, sourceLoc: 'Vak B1' },
+        { id: 'o3', short: 'StadFiets', dealer: 'StadFiets Lelystad', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '13:45', cutoffMin: 825, loadBaseMin: 32, orderedBikes: 18, stagedBikes: 18 },
+        { id: 'o4', short: 'FietsHuis', dealer: 'FietsHuis Almere', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '13:50', cutoffMin: 830, loadBaseMin: 32, orderedBikes: 18, stagedBikes: 18 },
+        { id: 'o5', short: 'NoordBike', dealer: 'NoordBike Zwolle', orders: 3, pallets: 10, vehicle: 'trailer', spec: '13,6 m oplegger · leveller', cutoff: '15:00', cutoffMin: 900, loadBaseMin: 38, orderedBikes: 28, stagedBikes: 28 },
+        { id: 'o6', short: 'PolderRijwiel', dealer: 'PolderRijwiel Dronten', orders: 3, pallets: 6, vehicle: 'bakwagen', spec: '7,5 m bakwagen · laadklep', cutoff: '15:05', cutoffMin: 905, loadBaseMin: 30, orderedBikes: 18, stagedBikes: 18 }
+      ]
+    }
+  ];
+
+  const HELP_HTML = `
+    <div class="row-between">
+      <strong>Hulp &amp; vaktaal · Oefening 3 (Dockplanning &amp; Pakbon-scanner)</strong>
+      <button type="button" class="btn btn-sm" data-close-help>Sluiten</button>
+    </div>
+    <div class="help-grid">
+      <div class="help-item">
+        <h4>Pakbon-scanner gebruiken</h4>
+        <p style="margin:4px 0 0;">Klik op <strong>Scan</strong> bij een zending om op de WMS-scanner het <em>bestelde</em> en <em>klaargezette</em> aantal fietsen te vergelijken. Vind je een verschil (manco)? Laad de ontbrekende fietsen bij vóór vrijgave.</p>
+      </div>
+      <div class="help-item">
+        <h4>OTIF (Volledig &amp; op tijd)</h4>
+        <p style="margin:4px 0 0;">Een zending telt alleen mee als deze vóór de <strong>cut-offtijd</strong> geladen is (incl. aanvoertijd uit Oefening 1) én <strong>volledig</strong> is. Fictief bedrijfsdoel: <strong>≥ 95%</strong>.</p>
+      </div>
+      <div class="help-item">
+        <h4>Dockveiligheid</h4>
+        <p style="margin:4px 0 0;">Koppel opleggers aan het dock met <strong>dockleveller</strong> en klik op de gele <strong>wielkeg</strong> zodra er een wagen aan het dock staat.</p>
+      </div>
+    </div>`;
+
+  function fmtTime(mins) {
+    return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+  }
+
+  function mountGame3(container, options) {
+    const opts = options || {};
+    let variantIndex = opts.initialVariant || 0;
+    let plan = {}; // shipmentId -> { dock, slot }
+    let selectedShipId = null;
+    let scannedShipId = null; // currently shown in WMS Pakbon-scanner
+    let scannedMap = {}; // shipmentId -> true (inspected)
+    let resolvedManco = {};
+    let chocks = { D1: false, D2: false, D3: false };
+    let practiceMode = false;
+    let zoomed = false;
+    let errors = 0;
+    let stepErrors = { dock: 0, manco: 0, chock: 0 };
+    let finished = false;
+    let lastFeedback = {
+      kind: 'info',
+      title: 'Aan de slag op het expeditie-dockbord',
+      text: 'Plan de 6 zendingen op Docks 1–3, controleer de pakbonnen zelf met de WMS-scanner en borg daarna de wielkeggen op bezette docks.'
+    };
+
+    FlevoCore.setHelpContent(HELP_HTML);
+    function currentVariant() { return VARIANTS[variantIndex % VARIANTS.length]; }
+    function addError(key) {
+      if (practiceMode) return;
+      errors++;
+      if (key && stepErrors[key] !== undefined) stepErrors[key]++;
+    }
+
+    function evaluate() {
+      const v = currentVariant();
+      const layout = FlevoCore.getState().layout;
+      const transferMin = layout.dockTransferMin || 12;
+
+      const safetyIssues = [];
+      const planIssues = [];
+      const occupancy = {};
+      const usedDocks = { D1: false, D2: false, D3: false };
+      let totalOrders = 0, onTimeFullOrders = 0, plannedShipments = 0;
+      let mancoTotal = 0, mancoDone = 0;
+      const details = {};
+
+      v.shipments.forEach(s => {
+        totalOrders += s.orders;
+        const hasManco = s.stagedBikes < s.orderedBikes;
+        if (hasManco) { mancoTotal++; if (resolvedManco[s.id]) mancoDone++; }
+        const p = plan[s.id];
+        if (!p || !p.dock || !p.slot) {
+          details[s.id] = { status: 'unplanned', finishMin: null, onTime: false, complete: !hasManco || !!resolvedManco[s.id] };
+          return;
+        }
+        plannedShipments++;
+        usedDocks[p.dock] = true;
+        const key = `${p.dock}-${p.slot}`;
+        if (!occupancy[key]) occupancy[key] = [];
+        occupancy[key].push(s);
+
+        const dockObj = DOCKS.find(d => d.id === p.dock);
+        const slotObj = TIME_SLOTS.find(t => t.id === p.slot);
+        const finishMin = slotObj.startMin + s.loadBaseMin + transferMin;
+        const wrongDock = s.vehicle === 'trailer' && dockObj.type !== 'trailer';
+        const onTime = finishMin <= s.cutoffMin && !wrongDock;
+        const complete = !hasManco || !!resolvedManco[s.id];
+
+        if (wrongDock) safetyIssues.push(`Onjuist docktype: oplegger ${s.short} vereist een dockleveller.`);
+        details[s.id] = { status: 'planned', finishMin, onTime, complete, wrongDock, hasManco };
+      });
+
+      Object.keys(occupancy).forEach(k => {
+        if (occupancy[k].length > 1) safetyIssues.push(`Dubbele dockbezetting op ${k}.`);
+      });
+
+      v.shipments.forEach(s => {
+        const p = plan[s.id];
+        const d = details[s.id];
+        if (d.status === 'planned') {
+          const key = `${p.dock}-${p.slot}`;
+          const col = occupancy[key] && occupancy[key].length > 1;
+          if (!col && d.onTime && d.complete) onTimeFullOrders += s.orders;
+          else if (!col && !d.onTime && !d.wrongDock) planIssues.push(`${s.short} vertrekt om ${fmtTime(d.finishMin)} (cut-off ${s.cutoff}).`);
+          else if (!d.complete) planIssues.push(`Eén zending is nog onvolledig (controleer de pakbonnen met de scanner).`);
+        }
+      });
+
+      const activeDockIds = ['D1', 'D2', 'D3'].filter(d => usedDocks[d]);
+      const allChocksOk = activeDockIds.length > 0 && activeDockIds.every(d => chocks[d]);
+      const otifPct = totalOrders > 0 ? Math.round((onTimeFullOrders / totalOrders) * 100) : 0;
+
+      return {
+        layout, transferMin, safetyIssues, planIssues, occupancy, usedDocks, activeDockIds,
+        totalOrders, onTimeFullOrders, otifPct, plannedShipments,
+        totalShipments: v.shipments.length, details, mancoTotal, mancoDone, allChocksOk
+      };
+    }
+
+    function assignToCell(shipId, dockId, slotId) {
+      const v = currentVariant();
+      const cellKey = `${dockId}-${slotId}`;
+      if (v.blockedCell === cellKey) {
+        addError('dock');
+        FlevoCore.Sound.danger();
+        lastFeedback = { kind: 'danger', title: `${dockId} is in ${slotId} bezet door een verlate levering`, text: 'Dit tijdslot is niet beschikbaar. Kies een ander vrij dock of tijdslot.' };
+        render(); return;
+      }
+
+      const s = v.shipments.find(x => x.id === shipId);
+      const dockObj = DOCKS.find(d => d.id === dockId);
+      if (!s || !dockObj) return;
+
+      const occupantId = Object.keys(plan).find(k => k !== shipId && plan[k].dock === dockId && plan[k].slot === slotId);
+      const prevLoc = plan[shipId] ? { ...plan[shipId] } : null;
+      plan[shipId] = { dock: dockId, slot: slotId };
+      if (occupantId) {
+        if (prevLoc && v.blockedCell !== `${prevLoc.dock}-${prevLoc.slot}`) plan[occupantId] = prevLoc;
+        else delete plan[occupantId];
+      }
+
+      selectedShipId = null;
+      finished = false;
+      const ev = evaluate();
+
+      if (s.vehicle === 'trailer' && dockObj.type !== 'trailer') {
+        addError('dock'); FlevoCore.Sound.danger();
+        lastFeedback = { kind: 'danger', title: `Veiligheidsblokkade: oplegger ${s.short} past niet aan ${dockObj.name}`, text: 'Een 13,6 m oplegger heeft een dockleveller nodig. Verplaats de oplegger naar het dock met dockleveller.', hint: 'Lees de dockspecificaties aan de linkerkant van het dockbord.' };
+      } else {
+        const det = ev.details[shipId];
+        if (!det.onTime) {
+          addError('dock'); FlevoCore.Sound.warn();
+          lastFeedback = { kind: 'warn', title: `${s.short} mist cut-off (${fmtTime(det.finishMin)} > ${s.cutoff})`, text: `Inclusief ${ev.transferMin} min aanvoer uit de loods is dit tijdslot te laat. Wissel met een vroeger slot.` };
+        } else {
+          FlevoCore.Sound.click();
+          lastFeedback = { kind: 'info', title: `${s.short} gepland op ${dockObj.name} (${TIME_SLOTS.find(t => t.id === slotId).label})`, text: `Klaar om ${fmtTime(det.finishMin)} (cut-off ${s.cutoff}). Controleer ook de pakbon met de scanner.` };
+        }
+      }
+      render();
+    }
+
+    function toggleChock(dockId) {
+      const ev = evaluate();
+      if (!ev.usedDocks[dockId]) {
+        FlevoCore.Sound.warn();
+        lastFeedback = { kind: 'warn', title: `Nog geen wagen aan ${dockId} gepland`, text: 'Plan eerst een uitgaande zending op dit dock voordat je de wielkeg vastzet.' };
+        render(); return;
+      }
+      chocks[dockId] = !chocks[dockId];
+      finished = false;
+      FlevoCore.Sound.ok();
+      lastFeedback = {
+        kind: chocks[dockId] ? 'ok' : 'warn',
+        title: `${dockId} wielkeg & docklock ${chocks[dockId] ? 'geborgd (groen sein)' : 'losgehaald'}`,
+        text: chocks[dockId] ? 'De vrachtwagen staat geblokkeerd; veilig om te laden.' : 'Laad geen vrachtwagen zonder geplaatste wielkeg.'
+      };
+      render();
+    }
+
+    function scanShipment(shipId) {
+      const v = currentVariant();
+      const s = v.shipments.find(x => x.id === shipId);
+      if (!s) return;
+      scannedShipId = shipId;
+      scannedMap[shipId] = true;
+      const diff = s.orderedBikes - (resolvedManco[shipId] ? s.orderedBikes : s.stagedBikes);
+      if (diff > 0) {
+        FlevoCore.Sound.warn();
+        lastFeedback = { kind: 'warn', title: `Pakbon-afwijking ontdekt bij ${s.dealer}!`, text: `Besteld: ${s.orderedBikes} fietsen · Klaargezet: ${s.stagedBikes} fietsen (${diff} mist). Klik in de scanner op "Bijladen uit ${s.sourceLoc} & herscannen".` };
+      } else {
+        FlevoCore.Sound.click();
+        lastFeedback = { kind: 'ok', title: `Pakbon ${s.short} compleet (${s.orderedBikes}/${s.orderedBikes} fietsen)`, text: 'Alle bestelde fietsen staan volledig gescand klaar.' };
+      }
+      render();
+    }
+
+    function fixManco(shipId) {
+      resolvedManco[shipId] = true;
+      scannedShipId = shipId;
+      finished = false;
+      FlevoCore.Sound.ok();
+      const ev = evaluate();
+      lastFeedback = { kind: 'ok', title: 'Manco bijgeladen & pakbon opnieuw gescand!', text: `De zending is nu volledig. Huidige OTIF: ${ev.onTimeFullOrders}/${ev.totalOrders} (${ev.otifPct}%).` };
+      render();
+    }
+
+    function checkPlan() {
+      const ev = evaluate();
+      const v = currentVariant();
+      if (ev.safetyIssues.length > 0) {
+        addError('dock'); FlevoCore.Sound.danger();
+        lastFeedback = { kind: 'danger', title: 'Vrijgave geblokkeerd door dockfout', text: ev.safetyIssues[0] };
+        render(); return;
+      }
+      if (ev.plannedShipments < ev.totalShipments) {
+        FlevoCore.Sound.warn();
+        lastFeedback = { kind: 'warn', title: 'Nog niet alle 6 zendingen ingepland', text: `Er staan ${ev.plannedShipments} van de ${ev.totalShipments} zendingen op het dockbord.` };
+        render(); return;
+      }
+      if (!ev.allChocksOk) {
+        addError('chock'); FlevoCore.Sound.danger();
+        lastFeedback = { kind: 'danger', title: 'Veiligheidsblokkade: wielkeg niet op alle bezette docks vastgezet', text: 'Klik links op de gele wielkeg bij elk gebruikt dock tot het docksein op groen staat.' };
+        render(); return;
+      }
+      if (ev.otifPct < 95) {
+        addError(ev.mancoDone < ev.mancoTotal ? 'manco' : 'dock'); FlevoCore.Sound.warn();
+        lastFeedback = {
+          kind: 'warn',
+          title: `Bedrijfsdoel niet gehaald: ${ev.otifPct}% volledig & op tijd (doel ≥ 95%)`,
+          text: ev.planIssues.join(' '),
+          hint: 'Scan alle pakbonnen met de WMS Pakbon-scanner om een onvolledige zending op te sporen, en controleer de vroegste cut-offtijden.'
+        };
+        render(); return;
+      }
+      if (practiceMode) {
+        FlevoCore.Sound.ok();
+        lastFeedback = { kind: 'ok', title: `Proefcheck geslaagd: ${ev.otifPct}% OTIF (telt niet mee)`, text: 'Zet Proefpoging uit en klik op Vrijgeven om definitief af te ronden.' };
+        render(); return;
+      }
+      finished = true;
+      FlevoCore.Sound.ok();
+      FlevoCore.markCompleted('game3', { errors, otifPct: ev.otifPct, variant: v.id });
+      lastFeedback = {
+        kind: 'ok',
+        title: `Dockplanning vrijgegeven · ${ev.onTimeFullOrders}/${ev.totalOrders} orders (${ev.otifPct}%) volledig & op tijd!`,
+        text: `Manco opgespoord en hersteld, alle bezette docks geborgd met wielkeg en het bedrijfsdoel ≥ 95% gehaald (${ev.transferMin} min aanvoer).`
+      };
+      render();
+    }
+
+    function renderDockSvg(v, ev) {
+      const slotX = { S1: 156, S2: 344, S3: 532 };
+      const dockY = { D1: 42, D2: 128, D3: 214 };
+
+      let rowsSvg = '';
+      DOCKS.forEach(d => {
+        const y = dockY[d.id];
+        const hasTruck = ev.usedDocks[d.id];
+        const locked = chocks[d.id] && hasTruck;
+        rowsSvg += `
+          <g filter="url(#g3-sh)">
+            <rect x="12" y="${y}" width="134" height="74" rx="8" fill="url(#g3-steel)"/>
+            <text x="22" y="${y + 20}" font-size="11.5" font-weight="800" fill="#FFFFFF">${d.name}</text>
+            <text x="22" y="${y + 34}" font-size="8.4" fill="#CBD5E1">${d.desc}</text>
+            <rect x="116" y="${y + 8}" width="20" height="32" rx="4" fill="#0F172A" stroke="#64748B"/>
+            <circle cx="126" cy="${y + 17}" r="4.5" fill="${locked ? '#334155' : '#EF4444'}"/>
+            <circle cx="126" cy="${y + 31}" r="4.5" fill="${locked ? '#22C55E' : '#334155'}"/>
+          </g>
+          <g class="svg-hit" role="button" tabindex="0" data-chock="${d.id}" aria-pressed="${locked ? 'true' : 'false'}" aria-label="Wielkeg ${d.name}: ${locked ? 'geborgd' : (hasTruck ? 'nog vastzetten' : 'dock nog leeg')}">
+            <rect x="20" y="${y + 44}" width="118" height="23" rx="5" fill="${locked ? '#166534' : (hasTruck ? '#FEF3C7' : '#475569')}" stroke="${locked ? '#22C55E' : (hasTruck ? '#F59E0B' : '#94A3B8')}" stroke-width="1.4"/>
+            <polygon points="28,${y + 61} 36,${y + 50} 40,${y + 61}" fill="${hasTruck ? '#FACC15' : '#94A3B8'}" stroke="#334155" stroke-width="0.7"/>
+            <text x="45" y="${y + 59}" font-size="8.4" font-weight="800" fill="${locked ? '#FFFFFF' : (hasTruck ? '#92400E' : '#E2E8F0')}">${locked ? '✓ Keg vast' : (hasTruck ? 'Klik: wielkeg' : 'Dock leeg')}</text>
+          </g>`;
+
+        TIME_SLOTS.forEach(sl => {
+          const x = slotX[sl.id];
+          const key = `${d.id}-${sl.id}`;
+          if (v.blockedCell === key) {
+            rowsSvg += `<g>
+              <rect x="${x}" y="${y}" width="180" height="74" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+              <rect x="${x + 4}" y="${y + 58}" width="172" height="11" rx="2" fill="url(#g3-hazard)"/>
+              <text x="${x + 90}" y="${y + 26}" text-anchor="middle" font-size="9.6" font-weight="800" fill="#991B1B">⛔ NIET BESCHIKBAAR</text>
+              <text x="${x + 90}" y="${y + 44}" text-anchor="middle" font-size="8.4" fill="#7F1D1D">Verlate inkomende vracht</text>
+            </g>`;
+            return;
+          }
+
+          const list = ev.occupancy[key] || [];
+          let bg = 'url(#g3-paper)', border = selectedShipId ? '#D84000' : '#94A3B8';
+          let label = selectedShipId ? '+ Klik om te plaatsen' : 'Vrij tijdslot';
+          let sub = sl.label;
+          let truckSvg = '';
+
+          if (list.length === 1) {
+            const s = list[0], det = ev.details[s.id];
+            const mancoKnown = !det.complete && scannedMap[s.id];
+            if (det.wrongDock) {
+              bg = '#FEE2E2'; border = '#DC2626'; label = '⛔ Verkeerd dock'; sub = `${s.short} (leveller nodig)`;
+            } else if (mancoKnown) {
+              bg = '#FFFBEB'; border = '#D97706'; label = `⚠ ${s.short}`; sub = 'Pakbon-manco open';
+            } else if (det.onTime) {
+              bg = '#ECFDF5'; border = selectedShipId === s.id ? '#D84000' : '#16A34A';
+              label = `✓ ${s.short}`; sub = `${s.orders} ord · klaar ${fmtTime(det.finishMin)}`;
+            } else {
+              bg = '#FEF2F2'; border = '#DC2626'; label = `✗ ${s.short}`; sub = `Te laat (${fmtTime(det.finishMin)} > ${s.cutoff})`;
+            }
+            const truckCol = s.vehicle === 'trailer' ? '#1E3A5F' : '#0F766E';
+            const bodyW = s.vehicle === 'trailer' ? 42 : 34;
+            truckSvg = `
+              <rect x="${x + 122}" y="${y + 12}" width="${bodyW}" height="21" rx="3" fill="${truckCol}" stroke="#0F172A" stroke-width="0.7"/>
+              <rect x="${x + 122 + bodyW}" y="${y + 18}" width="11" height="15" rx="2" fill="#64748B"/>
+              <rect x="${x + 124 + bodyW}" y="${y + 20}" width="6" height="6" rx="1" fill="#BAE6FD"/>
+              <circle cx="${x + 131}" cy="${y + 35}" r="3.8" fill="#1E293B"/>
+              <circle cx="${x + 122 + bodyW + 4}" cy="${y + 35}" r="3.8" fill="#1E293B"/>
+              ${locked ? `<polygon points="${x + 123},${y + 39} ${x + 127},${y + 34} ${x + 129},${y + 39}" fill="#FACC15" stroke="#854D0E" stroke-width="0.6"/>` : ''}`;
+          }
+
+          rowsSvg += `<g class="svg-hit" role="button" tabindex="0" data-dock-cell="${d.id}:${sl.id}" filter="url(#g3-sh)" aria-label="${d.name} ${sl.label}: ${list.length ? list[0].dealer : 'vrij'}">
+            <rect x="${x}" y="${y}" width="180" height="74" rx="8" fill="${bg}" stroke="${border}" stroke-width="${list.length || selectedShipId ? 2.2 : 1.3}" ${!list.length ? 'stroke-dasharray="5 3"' : ''}/>
+            ${truckSvg}
+            <text x="${x + 9}" y="${y + 24}" font-size="10.4" font-weight="800" fill="#36404D">${FlevoCore.escapeHtml(label)}</text>
+            <text x="${x + 9}" y="${y + 42}" font-size="8.8" fill="#475569">${FlevoCore.escapeHtml(sub)}</text>
+            <text x="${x + 9}" y="${y + 62}" font-size="8.1" font-weight="600" fill="#64748B">${list.length ? `Cut-off ${list[0].cutoff} · ${list[0].loadBaseMin + ev.transferMin}m` : 'Tik om in te plannen'}</text>
+          </g>`;
+        });
+      });
+
+      return `<svg viewBox="0 0 726 304" role="img" aria-label="Interactief expeditie-dockbord FlevoBike DC">
+        ${FlevoCore.svgDefs('g3', '#16A34A')}
+        <rect x="4" y="4" width="718" height="296" rx="12" fill="url(#g3-floor)" stroke="#94A3B8" stroke-width="1.6"/>
+        <rect x="4" y="4" width="718" height="296" rx="12" fill="url(#g3-grid)"/>
+        <text x="79" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">DOCK &amp; WIELKEG</text>
+        <text x="246" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#36404D">Slot 1 · 11:30–12:30</text>
+        <text x="434" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#36404D">Slot 2 · 12:45–13:45</text>
+        <text x="622" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#36404D">Slot 3 · 14:00–15:00</text>
+        ${rowsSvg}
+      </svg>`;
+    }
+
+    function renderScannerBar(v) {
+      const s = scannedShipId ? v.shipments.find(x => x.id === scannedShipId) : null;
+      if (!s) {
+        return `<div style="background:#1E293B;color:#E2E8F0;border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:0.75rem;font-weight:700;color:#94A3B8;text-transform:uppercase;">📟 WMS Pakbon-scanner</div>
+            <div style="font-size:0.88rem;margin-top:2px;">Klik op <strong>Scan</strong> bij een zending om bestelde vs. klaargezette fietsen te vergelijken.</div>
+          </div>
+          <span class="pill" style="background:#334155;color:#E2E8F0;border-color:#475569;">Gescand: ${Object.keys(scannedMap).length}/6</span>
+        </div>`;
+      }
+      const staged = resolvedManco[s.id] ? s.orderedBikes : s.stagedBikes;
+      const diff = s.orderedBikes - staged;
+      const lcdBg = diff > 0 ? '#FEF3C7' : '#D7E7CD';
+      const lcdTxt = diff > 0 ? '#92400E' : '#166534';
+
+      return `<div style="background:#1E293B;color:#E2E8F0;border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="flex:1;min-width:240px;">
+          <div style="font-size:0.74rem;font-weight:700;color:#94A3B8;text-transform:uppercase;">📟 WMS Pakbon-scanner · ${FlevoCore.escapeHtml(s.dealer)} (${Object.keys(scannedMap).length}/6 gescand)</div>
+          <div style="background:${lcdBg};color:${lcdTxt};border-radius:6px;padding:7px 10px;margin-top:5px;font-family:monospace;font-size:0.88rem;font-weight:700;">
+            BESTELD: ${s.orderedBikes} fietsen · KLAARGEZET: ${staged} fietsen → ${diff > 0 ? `⚠ MANCO (-${diff})` : '✓ COMPLEET'}
+          </div>
+        </div>
+        ${diff > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-fix-manco="${s.id}">Bijladen uit ${FlevoCore.escapeHtml(s.sourceLoc)} &amp; herscan</button>` : '<span class="pill pill-ok">✓ Pakbon akkoord</span>'}
+      </div>`;
+    }
+
+    function render() {
+      const v = currentVariant();
+      const ev = evaluate();
+      const hasSafety = ev.safetyIssues.length > 0;
+
+      const shipCardsHtml = v.shipments.map(s => {
+        const p = plan[s.id];
+        const isSel = selectedShipId === s.id;
+        const det = ev.details[s.id];
+        const isScanned = !!scannedMap[s.id];
+        const hasOpenKnownManco = isScanned && s.stagedBikes < s.orderedBikes && !resolvedManco[s.id];
+        return `<div class="token-card ${isSel ? 'selected' : ''} ${p ? 'placed' : ''}" draggable="true" data-ship-wrap="${s.id}">
+          <div class="token-title">
+            <span>${FlevoCore.escapeHtml(s.short)}</span>
+            <span class="pill">${s.orders} ord · ${s.cutoff}</span>
+          </div>
+          <div class="token-meta">${FlevoCore.escapeHtml(s.spec)} · ${s.loadBaseMin + ev.transferMin}m</div>
+          <div class="row-between" style="margin-top:5px;gap:4px;">
+            <button type="button" class="btn btn-sm ${isSel ? 'btn-primary' : ''}" style="min-height:32px;padding:3px 8px;font-size:0.78rem;flex:1;" data-ship-token="${s.id}">
+              ${isSel ? '→ Klik dock' : (p ? `${p.dock}·${p.slot}` : 'Plan')}
+            </button>
+            <button type="button" class="btn btn-sm" style="min-height:32px;padding:3px 8px;font-size:0.78rem;" data-scan-ship="${s.id}">
+              ${hasOpenKnownManco ? '⚠ Manco' : (isScanned ? '✓ Scan' : '🔍 Scan')}
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+
+      const chockedCount = ev.activeDockIds.filter(k => chocks[k]).length;
+      const stepsHtml = FlevoCore.stepListHtml([
+        { label: `Alle 6 zendingen plannen (${ev.plannedShipments}/6)`, done: ev.plannedShipments === 6 && !hasSafety, active: ev.plannedShipments < 6, danger: hasSafety, errors: stepErrors.dock },
+        { label: `Pakbonnen scannen & manco oplossen`, done: ev.mancoDone === ev.mancoTotal, active: ev.mancoDone < ev.mancoTotal, errors: stepErrors.manco },
+        { label: `Wielkeggen bezette docks (${chockedCount}/${Math.max(1, ev.activeDockIds.length)})`, done: ev.allChocksOk, active: ev.plannedShipments === 6 && !ev.allChocksOk, errors: stepErrors.chock },
+        { label: `Bedrijfsdoel ≥ 95% OTIF (${ev.otifPct}%)`, done: ev.otifPct >= 95, active: ev.plannedShipments === 6 && ev.otifPct < 95, errors: 0 }
+      ]);
+
+      container.innerHTML = `
+        <div class="workbench-split ${zoomed ? 'is-zoomed' : ''}">
+          <div class="stage-col">
+            ${FlevoCore.feedbackHtml(lastFeedback.kind, lastFeedback.title, lastFeedback.text, lastFeedback.hint)}
+
+            <section class="bench-frame" aria-label="Interactief expeditie-dockbord">
+              <div class="bench-strip">
+                <span class="bench-kicker">Werkplek · Expeditie-Dockbord, Wielkeggen &amp; Pakbon-scanner</span>
+                <div class="row-wrap">
+                  <button type="button" class="btn btn-sm btn-practice" id="g3-practice" aria-pressed="${practiceMode ? 'true' : 'false'}">${practiceMode ? '🧪 Proefpoging: AAN' : '🧪 Proefpoging: uit'}</button>
+                  <button type="button" class="btn btn-sm btn-toggle" id="g3-zoom" aria-pressed="${zoomed ? 'true' : 'false'}">${zoomed ? 'Verkleinen' : 'Vergroten'}</button>
+                </div>
+              </div>
+
+              <div class="bench-canvas">${renderDockSvg(v, ev)}</div>
+
+              <div class="bench-tray stack-sm">
+                ${renderScannerBar(v)}
+                <div class="row-between">
+                  <strong style="font-size:0.88rem;">WMS-zendingen (Plan op Dock 1–3 · Scan elke pakbon op manco’s)</strong>
+                  <button type="button" class="btn btn-sm" id="g3-clear">Leegmaken</button>
+                </div>
+                <div class="tray-grid">${shipCardsHtml}</div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="side-col">
+            <section class="brief-card stack-xs">
+              <div class="row-wrap">
+                <span class="pill pill-kd">B1-K1-W2 p. 9 · P2-K1-W1 p. 23–24</span>
+                <span class="pill">5–10 min</span>
+              </div>
+              <h2 class="brief-title">Oefening 3 · Uitgaande Orders &amp; Docks</h2>
+              <div class="pill pill-info" style="align-self:flex-start;">${FlevoCore.escapeHtml(v.label)}</div>
+              <p style="margin:4px 0 0;font-size:0.87rem;">${FlevoCore.escapeHtml(v.brief)}</p>
+            </section>
+
+            <div class="ripple-bar">
+              <div><strong>Doorwerking loodsplan:</strong> aanvoertijd buffer → docks is <strong>${ev.transferMin} min/rit</strong>.</div>
+              ${FlevoCore.renderMiniLoodsSvg(ev.layout)}
+            </div>
+
+            <div class="safety-strip" role="note">
+              <span aria-hidden="true">⚠</span>
+              <div><strong>Dockveiligheid:</strong> Match voertuigtype aan dockvoorziening (laadklep vs. leveller) en borg de wielkeg op elk bezet dock vóór vrijgave.</div>
+            </div>
+
+            <div class="card card-tight stack-sm">
+              <div class="kpi-tile ${ev.otifPct >= 95 ? 'is-ok' : (ev.plannedShipments > 0 ? 'is-warn' : '')}">
+                <div class="kpi-label">Volledig &amp; op tijd vertrokken (OTIF)</div>
+                <div class="kpi-value">${ev.onTimeFullOrders} / ${ev.totalOrders} orders (${ev.otifPct}%)</div>
+                <div class="bar-track"><div class="bar-fill ${ev.otifPct >= 95 ? 'ok' : 'warn'}" style="width:${ev.otifPct}%"></div></div>
+                <div class="kpi-sub">Fictief bedrijfsdoel: ≥ 95%</div>
+              </div>
+
+              <div>
+                <div class="row-between">
+                  <strong style="font-size:0.86rem;">Voortgang</strong>
+                  <span class="pill">${practiceMode ? 'Proefmodus' : `Fouten: ${errors}`}</span>
+                </div>
+                ${stepsHtml}
+              </div>
+
+              <div class="stack-xs" style="padding-top:4px;">
+                <button type="button" class="btn btn-primary" id="g3-check" ${hasSafety ? 'disabled title="Herstel eerst het dockconflict"' : ''}>
+                  ${finished ? '✓ Dockplanning vrijgegeven' : (practiceMode ? '🧪 Proefcheck (telt niet mee)' : 'Controleer & geef planning vrij')}
+                </button>
+                <button type="button" class="btn btn-sm" id="g3-retry">↻ Opnieuw (nieuwe variant)</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-ship-token]').forEach(btn => {
+        const sid = btn.getAttribute('data-ship-token');
+        btn.onclick = () => { selectedShipId = (selectedShipId === sid) ? null : sid; FlevoCore.Sound.click(); render(); };
+      });
+      container.querySelectorAll('[data-ship-wrap]').forEach(card => {
+        const sid = card.getAttribute('data-ship-wrap');
+        card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', sid); selectedShipId = sid; });
+      });
+      container.querySelectorAll('[data-scan-ship]').forEach(btn => {
+        btn.onclick = () => scanShipment(btn.getAttribute('data-scan-ship'));
+      });
+      container.querySelectorAll('[data-dock-cell]').forEach(cellEl => {
+        const [dockId, slotId] = cellEl.getAttribute('data-dock-cell').split(':');
+        const act = () => {
+          if (selectedShipId) assignToCell(selectedShipId, dockId, slotId);
+          else {
+            const existing = Object.keys(plan).find(k => plan[k].dock === dockId && plan[k].slot === slotId);
+            if (existing) { selectedShipId = existing; FlevoCore.Sound.click(); render(); }
+          }
+        };
+        cellEl.addEventListener('dragover', e => e.preventDefault());
+        cellEl.addEventListener('drop', e => { e.preventDefault(); const sid = e.dataTransfer.getData('text/plain') || selectedShipId; if (sid) assignToCell(sid, dockId, slotId); });
+        cellEl.onclick = act;
+        cellEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } };
+      });
+      container.querySelectorAll('[data-chock]').forEach(el => {
+        const dk = el.getAttribute('data-chock');
+        const act = () => toggleChock(dk);
+        el.onclick = act;
+        el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } };
+      });
+      container.querySelectorAll('[data-fix-manco]').forEach(btn => {
+        btn.onclick = () => fixManco(btn.getAttribute('data-fix-manco'));
+      });
+      const zoomBtn = container.querySelector('#g3-zoom');
+      if (zoomBtn) zoomBtn.onclick = () => { zoomed = !zoomed; FlevoCore.Sound.click(); render(); };
+      const pracBtn = container.querySelector('#g3-practice');
+      if (pracBtn) pracBtn.onclick = () => { practiceMode = !practiceMode; FlevoCore.Sound.click(); render(); };
+      const clearBtn = container.querySelector('#g3-clear');
+      if (clearBtn) clearBtn.onclick = () => { plan = {}; selectedShipId = null; chocks = { D1: false, D2: false, D3: false }; finished = false; FlevoCore.Sound.click(); render(); };
+      const checkBtn = container.querySelector('#g3-check');
+      if (checkBtn) checkBtn.onclick = checkPlan;
+      const retryBtn = container.querySelector('#g3-retry');
+      if (retryBtn) retryBtn.onclick = () => {
+        variantIndex = (variantIndex + 1) % VARIANTS.length;
+        plan = {}; selectedShipId = null; scannedShipId = null; scannedMap = {}; resolvedManco = {};
+        chocks = { D1: false, D2: false, D3: false };
+        errors = 0; stepErrors = { dock: 0, manco: 0, chock: 0 }; finished = false;
+        lastFeedback = { kind: 'info', title: 'Nieuwe variant gestart', text: `${currentVariant().label}. Scan de pakbonnen opnieuw en check de dockbeschikbaarheid.` };
+        FlevoCore.Sound.click(); render();
+      };
+    }
+
+    render();
+  }
+
+  global.mountGame3 = mountGame3;
+})(window);
+
+
+document.addEventListener('DOMContentLoaded', function () {
+  FlevoCore.applyEmbedMode();
+  FlevoCore.bindHeaderControls();
+  mountGame3(document.getElementById("app-root"), {});
+});
+  </script>
+</body>
+</html>

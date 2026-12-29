@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oefening 2 · Ploegenrooster & Begeleiding · MBO College Lelystad</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D84000'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='15' fill='%23FFFFFF'%3EFB%3C/text%3E%3C/svg%3E">
+  
+  
+  
+  <style>
+:root {
+  --brand-orange: #D84000;
+  --brand-orange-hover: #C12800;
+  --brand-orange-soft: #FFF3EE;
+  --text-main: #36404D;
+  --text-muted: #5A6577;
+  --bg-page: #F4F5F7;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #DCE2E8;
+  --border-strong: #B4C0CC;
+
+  /* Vaktechnische & statuskleuren (gescheiden van merkkleuren) */
+  --status-ok: #166534;
+  --status-ok-bg: #ECFDF5;
+  --status-ok-border: #22C55E;
+  --status-warn: #92400E;
+  --status-warn-bg: #FFFBEB;
+  --status-warn-border: #F59E0B;
+  --status-danger: #991B1B;
+  --status-danger-bg: #FEF2F2;
+  --status-danger-border: #DC2626;
+  --status-info: #1E40AF;
+  --status-info-bg: #EFF6FF;
+  --status-info-border: #3B82F6;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(54, 64, 77, 0.08);
+  --shadow-md: 0 6px 18px rgba(54, 64, 77, 0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 15.5px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Figtree', Helvetica, Arial, sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-page);
+  line-height: 1.48;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button, select, input, textarea {
+  font-family: inherit;
+  font-size: 0.93rem;
+  color: var(--text-main);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--brand-orange);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header (statisch: nooit zwevend over de werkplek) */
+.app-header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 20px;
+  position: static;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.logo-wrap {
+  background: #FFFFFF;
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.college-logo {
+  height: 42px;
+  width: auto;
+  display: block;
+}
+
+.header-kicker {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.header-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.22;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-main {
+  flex: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 18px 28px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  line-height: 1.2;
+}
+
+.btn:hover:not(:disabled) {
+  background: #EDF1F5;
+  border-color: #8E9DAA;
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-orange-hover);
+  border-color: var(--brand-orange-hover);
+  color: #FFFFFF;
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 0.85rem;
+}
+
+.btn-toggle[aria-pressed="true"] {
+  background: #E7EEF6;
+  border-color: var(--text-main);
+}
+
+.btn-practice[aria-pressed="true"] {
+  background: var(--status-info-bg);
+  border-color: var(--status-info-border);
+  color: var(--status-info);
+}
+
+/* Layout helpers */
+.stack-xs { display: flex; flex-direction: column; gap: 6px; }
+.stack-sm { display: flex; flex-direction: column; gap: 10px; }
+.stack-md { display: flex; flex-direction: column; gap: 14px; }
+.row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* 70/30 Split Workbench (geïnspireerd op directe werkplek-indeling) */
+.workbench-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.workbench-split.is-zoomed {
+  grid-template-columns: 1fr;
+}
+
+.stage-col, .side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-tight { padding: 11px 13px; }
+
+/* Workbench frame (stage + strip + tray) */
+.bench-frame {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.bench-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #F8FAFC;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.bench-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bench-kicker::before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--brand-orange);
+}
+
+.bench-canvas {
+  padding: 10px 12px;
+  background: #EEF2F6;
+}
+
+.bench-canvas svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.bench-tray {
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  background: #EDF1F5;
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+}
+
+.pill-kd { background: #FFFFFF; border-color: var(--border-strong); }
+.pill-ok { background: var(--status-ok-bg); color: var(--status-ok); border-color: var(--status-ok-border); }
+.pill-warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: var(--status-warn-border); }
+.pill-danger { background: var(--status-danger-bg); color: var(--status-danger); border-color: var(--status-danger-border); }
+.pill-info { background: var(--status-info-bg); color: var(--status-info); border-color: var(--status-info-border); }
+
+/* Sidebar brief & safety */
+.brief-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--brand-orange);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.brief-title {
+  margin: 0 0 4px;
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+
+.safety-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--status-warn-bg);
+  border: 1.5px solid var(--status-warn-border);
+  color: var(--status-warn);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.84rem;
+}
+
+.safety-strip strong { color: #78350F; }
+
+/* Single-source-of-truth top feedback banner */
+.feedback-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-size: 0.89rem;
+  border: 1.5px solid var(--border-subtle);
+  background: #FFFFFF;
+}
+
+.feedback-box .fb-icon {
+  font-size: 1.1rem;
+  line-height: 1.25;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.feedback-ok { background: var(--status-ok-bg); border-color: var(--status-ok-border); color: var(--status-ok); }
+.feedback-warn { background: var(--status-warn-bg); border-color: var(--status-warn-border); color: var(--status-warn); }
+.feedback-danger { background: var(--status-danger-bg); border-color: var(--status-danger-border); color: var(--status-danger); font-weight: 600; }
+.feedback-info { background: var(--status-info-bg); border-color: var(--status-info-border); color: var(--status-info); }
+
+/* Sidebar Checklist (Aart Jan-stijl voortgang + foutbadge per stap) */
+.step-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: #F8FAFC;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.step-row.is-done {
+  background: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+  color: var(--status-ok);
+  font-weight: 600;
+}
+
+.step-row.is-active {
+  background: var(--brand-orange-soft);
+  border-color: var(--brand-orange);
+  font-weight: 700;
+}
+
+.step-row.is-danger {
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  color: var(--status-danger);
+  font-weight: 700;
+}
+
+/* KPI mini grid inside sidebar or header */
+.kpi-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kpi-tile {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.kpi-tile.span-2 { grid-column: span 2; }
+.kpi-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+.kpi-value { font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-top: 1px; }
+.kpi-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+.kpi-tile.is-ok { border-color: var(--status-ok-border); background: var(--status-ok-bg); }
+.kpi-tile.is-ok .kpi-value { color: var(--status-ok); }
+.kpi-tile.is-warn { border-color: var(--status-warn-border); background: var(--status-warn-bg); }
+.kpi-tile.is-warn .kpi-value { color: var(--status-warn); }
+.kpi-tile.is-danger { border-color: var(--status-danger-border); background: var(--status-danger-bg); }
+.kpi-tile.is-danger .kpi-value { color: var(--status-danger); }
+
+.bar-track {
+  height: 8px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #2563EB;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.2s ease;
+}
+
+.bar-fill.ok { background: #16A34A; }
+.bar-fill.warn { background: #D97706; }
+.bar-fill.danger { background: #DC2626; }
+
+/* Tactile Tray Cards (pallets, staff magnets, shipment tokens) */
+.tray-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.token-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.token-card:hover {
+  border-color: var(--text-main);
+  background: #F8FAFC;
+  transform: translateY(-1px);
+}
+
+.token-card.selected {
+  border-color: var(--brand-orange);
+  background: var(--brand-orange-soft);
+  box-shadow: 0 0 0 2.5px rgba(216, 64, 0, 0.22);
+}
+
+.token-card.placed {
+  background: #F8FAFC;
+  border-style: dashed;
+}
+
+.token-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.token-meta {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+/* SVG interactive hit targets & functional animations */
+.svg-hit {
+  cursor: pointer;
+  transition: filter 0.14s ease, opacity 0.14s ease;
+}
+
+.svg-hit:hover { filter: brightness(0.96); }
+.svg-hit:focus-visible { outline: none; }
+.svg-hit:focus-visible rect:first-of-type,
+.svg-hit:focus-visible circle:first-of-type {
+  stroke: #D84000 !important;
+  stroke-width: 3.2 !important;
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.58; }
+}
+
+.route-flow {
+  stroke-dasharray: 8 6;
+  animation: dashFlow 1.15s linear infinite;
+}
+
+.pulse-alert {
+  animation: pulseSoft 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-flow, .pulse-alert { animation: none; }
+}
+
+/* Choice buttons (begeleiding / maatregelen / meldklembord) */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.choice-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.choice-btn:hover:not(:disabled) {
+  background: #F8FAFC;
+  border-color: var(--text-main);
+}
+
+.choice-btn.is-selected {
+  border-color: var(--brand-orange);
+  background: var(--brand-orange-soft);
+}
+
+.choice-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 6px;
+  background: #EDF1F5;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Inputs & selects */
+.field-select, .field-input {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  width: 100%;
+}
+
+/* Help panel */
+.help-panel {
+  background: #FFFFFF;
+  border: 1.5px solid var(--status-info-border);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  box-shadow: var(--shadow-md);
+}
+
+.help-panel[hidden] { display: none; }
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.help-item {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.85rem;
+}
+
+.help-item h4 { margin: 0 0 4px; font-size: 0.89rem; }
+
+/* Phase navigation (Praktijkproef) */
+.phase-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.phase-tab {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.84rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.phase-tab.active { border-color: var(--brand-orange); background: var(--brand-orange-soft); }
+.phase-tab.done { border-color: var(--status-ok-border); }
+.phase-tab-sub { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+
+/* Ripple bar */
+.ripple-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+/* Menu Hero & Cards */
+.menu-hero {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  align-items: stretch;
+}
+
+.menu-hero-copy {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.menu-hero-art {
+  background: #EAF0F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.menu-hero-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.game-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.game-card.is-exam { border-color: var(--brand-orange); border-width: 2px; }
+.game-card h3 { margin: 5px 0 3px; font-size: 1.05rem; }
+.game-card p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+
+/* Certificate */
+.certificate-sheet {
+  background: #FFFFFF;
+  border: 3px solid var(--brand-orange);
+  border-radius: var(--radius-md);
+  padding: 26px 30px;
+  max-width: 820px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-md);
+}
+
+.cert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 2px solid var(--border-subtle);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.cert-box {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+
+.app-footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 11px 18px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Embed mode (?embed=true or inside iframe) */
+body.is-embed .app-footer,
+body.is-embed .hide-in-embed { display: none !important; }
+body.is-embed .app-header { padding: 6px 14px; }
+body.is-embed .college-logo { height: 34px; }
+body.is-embed .app-main { padding: 10px 12px 18px; }
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 980px) {
+  .workbench-split, .menu-hero { grid-template-columns: 1fr; }
+  .phase-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .app-header { padding: 8px 12px; }
+  .app-main { padding: 10px; }
+  .college-logo { height: 34px; }
+  .cert-grid { grid-template-columns: 1fr; }
+}
+
+/* Print / PDF */
+@media print {
+  body { background: #FFFFFF !important; }
+  .app-header, .app-footer, .no-print, .help-panel { display: none !important; }
+  .app-main { padding: 0 !important; max-width: none !important; }
+  .certificate-sheet {
+    border: 2px solid #D84000 !important;
+    box-shadow: none !important;
+    padding: 20px !important;
+    max-width: none !important;
+    break-inside: avoid;
+  }
+  .field-input {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-bottom: 1.5px solid #36404D !important;
+    border-radius: 0 !important;
+    padding-left: 0 !important;
+    font-weight: 700 !important;
+    font-size: 1.1rem !important;
+  }
+}
+
+  </style>
+<style>:focus-visible{outline:3px solid #005297;outline-offset:3px;box-shadow:0 0 0 3px #fff} #sl-docent[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}</style></head>
+<body><style>@media print{#sl-docent{display:none!important}}</style><div id="sl-docent" hidden style="box-sizing:border-box;width:100%;flex:0 0 auto;background:#f6f8fa;color:#142942;line-height:1.5;text-align:center;padding:6px 12px;border-bottom:1px solid #dee4ee;font:600 14px/1.5 system-ui,sans-serif"><a href="./" style="color:#134677;text-decoration:underline;font:inherit">Alle oefeningen</a><a href="embedcodes.html" style="color:#134677;text-decoration:underline;font:inherit;margin-inline:12px">Canvas-embedcodes en links</a></div><script>if(window.top===window.self&&new URLSearchParams(location.search).get('embed')!=='true')document.getElementById('sl-docent').hidden=false;</script>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="logo-wrap">
+          <img src="data:image/png;base64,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" alt="MBO College Lelystad" class="college-logo" width="170" height="76">
+        </div>
+        <div class="header-title-wrap">
+          <div class="header-kicker">KD 23310 · Logistiek supervisor (25776) · FlevoBike DC</div>
+          <h1 class="header-title">Oefening 2 · Ploegenrooster, Materieel & Begeleiding</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        
+        <button type="button" class="btn btn-sm btn-toggle" id="btn-help" aria-expanded="false" aria-controls="help-panel">? Hulp &amp; vaktaal</button>
+        <button type="button" class="btn btn-sm btn-toggle" id="btn-sound" aria-pressed="true">🔊 Geluid: aan</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <aside id="help-panel" class="help-panel" hidden aria-label="Hulp en vaktaal" style="margin-bottom:14px;"></aside>
+    <div id="app-root"></div>
+  </main>
+
+  <footer class="app-footer">
+    MBO College Lelystad · ROC van Flevoland · KD 23310 Management transport en logistiek · Profiel P2 Logistiek supervisor (25776) · Alleen fictieve gegevens (FlevoBike DC)
+  </footer>
+
+  <script>
+/* Core utilities, reusable rich SVG defs/icons, embed mode, Web Audio, shared layout state */
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'flevobike_dc_kd23310_v1';
+
+  const DEFAULT_STATE = {
+    layout: {
+      avgPickMin: 3.1,
+      dockTransferMin: 12,
+      fastZone: 'A1',
+      bufferZone: 'E1',
+      routing: 'rechtsom',
+      label: 'Standaard FlevoBike DC (A-fietsen in Vak A1 bij expeditie)',
+      fromGame1: false
+    },
+    completed: {}
+  };
+
+  function loadState() {
+    try {
+      const raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const parsed = JSON.parse(raw);
+      return {
+        layout: Object.assign({}, DEFAULT_STATE.layout, parsed.layout || {}),
+        completed: Object.assign({}, parsed.completed || {})
+      };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+
+  function saveState(state) {
+    try {
+      if (global.localStorage) global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    global.__flevoState = state;
+  }
+
+  function getState() {
+    if (!global.__flevoState) global.__flevoState = loadState();
+    return global.__flevoState;
+  }
+
+  function updateLayoutImpact(layoutObj) {
+    const st = getState();
+    st.layout = Object.assign({}, st.layout, layoutObj, { fromGame1: true });
+    saveState(st);
+  }
+
+  function markCompleted(gameId, info) {
+    const st = getState();
+    st.completed[gameId] = Object.assign({ done: true, timestamp: Date.now() }, info || {});
+    saveState(st);
+  }
+
+  function isEmbedMode() {
+    let paramEmbed = false;
+    try {
+      const sp = new URLSearchParams(global.location.search);
+      paramEmbed = sp.get('embed') === 'true' || sp.get('embed') === '1';
+    } catch (e) {}
+    let inFrame = false;
+    try { inFrame = global.self !== global.top; } catch (e) { inFrame = true; }
+    return paramEmbed || inFrame;
+  }
+
+  function applyEmbedMode() {
+    if (isEmbedMode()) document.body.classList.add('is-embed');
+  }
+
+  const Sound = {
+    enabled: true,
+    ctx: null,
+    initCtx() {
+      if (!this.ctx && (global.AudioContext || global.webkitAudioContext)) {
+        const AC = global.AudioContext || global.webkitAudioContext;
+        try { this.ctx = new AC(); } catch (e) {}
+      }
+    },
+    tone(freq, duration, type, vol) {
+      if (!this.enabled) return;
+      this.initCtx();
+      if (!this.ctx) return;
+      try {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol || 0.045, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + (duration || 0.13));
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + (duration || 0.13));
+      } catch (e) {}
+    },
+    click() { this.tone(540, 0.055, 'sine', 0.028); },
+    ok() {
+      this.tone(523, 0.10, 'sine', 0.042);
+      setTimeout(() => this.tone(659, 0.14, 'sine', 0.042), 85);
+    },
+    warn() { this.tone(330, 0.13, 'triangle', 0.042); },
+    danger() {
+      this.tone(220, 0.13, 'sawtooth', 0.036);
+      setTimeout(() => this.tone(180, 0.17, 'sawtooth', 0.036), 110);
+    }
+  };
+
+  function bindHeaderControls(helpHtml) {
+    const soundBtn = document.getElementById('btn-sound');
+    if (soundBtn) {
+      const syncLabel = () => {
+        soundBtn.setAttribute('aria-pressed', Sound.enabled ? 'true' : 'false');
+        soundBtn.textContent = Sound.enabled ? '🔊 Geluid: aan' : '🔇 Geluid: uit';
+      };
+      syncLabel();
+      soundBtn.onclick = () => {
+        Sound.enabled = !Sound.enabled;
+        syncLabel();
+        if (Sound.enabled) Sound.click();
+      };
+    }
+
+    const helpBtn = document.getElementById('btn-help');
+    const helpPanel = document.getElementById('help-panel');
+    if (helpBtn && helpPanel) {
+      if (helpHtml !== undefined) helpPanel.innerHTML = helpHtml;
+      helpBtn.onclick = () => {
+        const isHidden = helpPanel.hasAttribute('hidden');
+        if (isHidden) {
+          helpPanel.removeAttribute('hidden');
+          helpBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          helpPanel.setAttribute('hidden', '');
+          helpBtn.setAttribute('aria-expanded', 'false');
+        }
+        Sound.click();
+      };
+    }
+  }
+
+  function setHelpContent(html) {
+    const helpPanel = document.getElementById('help-panel');
+    if (helpPanel) {
+      helpPanel.innerHTML = html;
+      const closeBtn = helpPanel.querySelector('[data-close-help]');
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          helpPanel.setAttribute('hidden', '');
+          const helpBtn = document.getElementById('btn-help');
+          if (helpBtn) helpBtn.setAttribute('aria-expanded', 'false');
+        };
+      }
+    }
+  }
+
+  function shuffleArray(arr, seedOffset) {
+    const copy = arr.slice();
+    let s = (Date.now() % 997) + (seedOffset || 17) * 31;
+    for (let i = copy.length - 1; i > 0; i--) {
+      s = (s * 1103515245 + 12345) & 0x7fffffff;
+      const j = s % (i + 1);
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function feedbackHtml(kind, title, text, hintText) {
+    const map = {
+      ok: { cls: 'feedback-ok', icon: '✓' },
+      warn: { cls: 'feedback-warn', icon: '⚠' },
+      danger: { cls: 'feedback-danger', icon: '⛔' },
+      info: { cls: 'feedback-info', icon: 'ℹ' }
+    };
+    const cfg = map[kind] || map.info;
+    let extra = '';
+    if (hintText) {
+      extra = `<div style="margin-top:5px;"><details><summary style="cursor:pointer;font-weight:600;">Hint bekijken</summary><div style="margin-top:3px;font-weight:400;">${hintText}</div></details></div>`;
+    }
+    return `<div class="feedback-box ${cfg.cls}" role="status" aria-live="polite">
+      <span class="fb-icon" aria-hidden="true">${cfg.icon}</span>
+      <div><strong>${escapeHtml(title)}</strong><div style="font-weight:400;margin-top:1px;">${text}</div>${extra}</div>
+    </div>`;
+  }
+
+  function stepListHtml(steps) {
+    return `<ul class="step-list">${steps.map(st => {
+      const cls = st.danger ? 'is-danger' : (st.done ? 'is-done' : (st.active ? 'is-active' : ''));
+      const mark = st.danger ? '⛔' : (st.done ? '✓' : '○');
+      const errBadge = st.errors > 0 ? `<span class="pill pill-warn">${st.errors} ${st.errors === 1 ? 'fout' : 'fouten'}</span>` : '';
+      return `<li class="step-row ${cls}"><span><span aria-hidden="true" style="margin-right:6px;">${mark}</span>${escapeHtml(st.label)}</span>${errBadge}</li>`;
+    }).join('')}</ul>`;
+  }
+
+  // Reusable rich SVG material gradients, patterns & drop-shadow filter (inspired by tactile workshop style)
+  function svgDefs(prefix, arrowColor) {
+    const p = prefix || 'fl';
+    const ac = arrowColor || '#16A34A';
+    return `<defs>
+      <linearGradient id="${p}-floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E7ECF0"/>
+        <stop offset="100%" stop-color="#D2DCE4"/>
+      </linearGradient>
+      <linearGradient id="${p}-steel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5B6B7C"/>
+        <stop offset="50%" stop-color="#3F4E5E"/>
+        <stop offset="100%" stop-color="#2B3744"/>
+      </linearGradient>
+      <linearGradient id="${p}-wood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E3BA86"/>
+        <stop offset="100%" stop-color="#BA8246"/>
+      </linearGradient>
+      <linearGradient id="${p}-box" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#DFB888"/>
+        <stop offset="100%" stop-color="#B98249"/>
+      </linearGradient>
+      <linearGradient id="${p}-paper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#F5F7FA"/>
+      </linearGradient>
+      <linearGradient id="${p}-lcd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#D7E7CD"/>
+        <stop offset="100%" stop-color="#BBD3AD"/>
+      </linearGradient>
+      <pattern id="${p}-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+        <path d="M28 0H0V28" fill="none" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="1"/>
+      </pattern>
+      <pattern id="${p}-hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="7" height="14" fill="#FACC15"/>
+        <rect x="7" width="7" height="14" fill="#334155"/>
+      </pattern>
+      <filter id="${p}-sh" x="-15%" y="-15%" width="130%" height="140%">
+        <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#1E293B" flood-opacity="0.16"/>
+      </filter>
+      <marker id="${p}-arr" markerWidth="5.5" markerHeight="5.5" refX="4.2" refY="2.75" orient="auto">
+        <path d="M0,0 L5.5,2.75 L0,5.5 Z" fill="${ac}"/>
+      </marker>
+    </defs>`;
+  }
+
+  // Stylized bicycle mini-icon for SVG crates/zones
+  function bikeMiniSvg(x, y, color) {
+    const c = color || '#0F766E';
+    return `<g transform="translate(${x} ${y})">
+      <circle cx="5" cy="12" r="4.2" fill="none" stroke="#1E293B" stroke-width="1.6"/>
+      <circle cx="21" cy="12" r="4.2" fill="none" stroke="#1E293B" stroke-width="1.6"/>
+      <path d="M5 12 L11 5 L18 5 L21 12 M11 5 L13 12 L5 12 M17 3 L20 3" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`;
+  }
+
+  // Stylized colleague avatar SVG (for team magnet cards & floor scene)
+  function avatarSvg(cx, cy, shirtColor, skinColor, hasVest) {
+    const skin = skinColor || '#EBB48E';
+    const shirt = hasVest ? '#FACC15' : (shirtColor || '#3B82F6');
+    return `<g>
+      <circle cx="${cx}" cy="${cy - 8}" r="9.5" fill="${skin}" stroke="#7C4D34" stroke-width="1"/>
+      <path d="M ${cx - 8} ${cy - 11} C ${cx - 7} ${cy - 19} ${cx + 7} ${cy - 19} ${cx + 8} ${cy - 11} Z" fill="#334155"/>
+      <path d="M ${cx - 14} ${cy + 15} C ${cx - 13} ${cy + 2} ${cx + 13} ${cy + 2} ${cx + 14} ${cy + 15} Z" fill="${shirt}" stroke="#334155" stroke-width="1"/>
+      ${hasVest ? `<line x1="${cx - 9}" y1="${cy + 7}" x2="${cx + 9}" y2="${cy + 7}" stroke="#FFFFFF" stroke-width="2"/><line x1="${cx - 11}" y1="${cy + 11.5}" x2="${cx + 11}" y2="${cy + 11.5}" stroke="#FFFFFF" stroke-width="2"/>` : ''}
+    </g>`;
+  }
+
+  // Mini floorplan SVG showing active space layout impact
+  function renderMiniLoodsSvg(layout) {
+    const legacyMap = { Z1: 'A1', Z2: 'B1', Z3: 'C1', Z4: 'D1', BUF: 'E1' };
+    const fast = legacyMap[layout.fastZone] || layout.fastZone || 'A1';
+    const buf = legacyMap[layout.bufferZone] || layout.bufferZone || 'E1';
+    const isOptimal = layout.avgPickMin <= 3.3;
+    const strokeCol = isOptimal ? '#16A34A' : '#D97706';
+    const lineStartX = fast === 'A1' ? 222 : fast === 'B1' ? 158 : fast === 'C1' ? 95 : 33;
+    return `<svg viewBox="0 0 320 88" aria-label="Overzicht ruimtekeuze FlevoBike DC" style="max-width:270px;height:auto;border:1px solid #DCE2E8;border-radius:8px;background:#F8FAFC;">
+      <rect x="6" y="7" width="54" height="33" rx="4" fill="${fast === 'D1' ? '#DBEAFE' : '#E2E8F0'}" stroke="#64748B" />
+      <text x="33" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak D1</text>
+      <text x="33" y="33" text-anchor="middle" font-size="7.2" fill="#475569">${fast === 'D1' ? 'A-snell.' : 'Achter'}</text>
+
+      <rect x="68" y="7" width="54" height="33" rx="4" fill="${fast === 'C1' ? '#DBEAFE' : '#E2E8F0'}" stroke="#64748B" />
+      <text x="95" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak C1</text>
+      <text x="95" y="33" text-anchor="middle" font-size="7.2" fill="#475569">${fast === 'C1' ? 'A-snell.' : 'Midden'}</text>
+
+      <rect x="130" y="7" width="56" height="33" rx="4" fill="${fast === 'B1' ? '#DCFCE7' : '#E2E8F0'}" stroke="${fast === 'B1' ? '#16A34A' : '#64748B'}" stroke-width="${fast === 'B1' ? 2 : 1}" />
+      <text x="158" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak B1</text>
+      <text x="158" y="33" text-anchor="middle" font-size="7.2" fill="${fast === 'B1' ? '#166534' : '#475569'}">${fast === 'B1' ? 'A-snell.' : 'Voor'}</text>
+
+      <rect x="194" y="7" width="56" height="33" rx="4" fill="${fast === 'A1' ? '#DCFCE7' : '#E2E8F0'}" stroke="${fast === 'A1' ? '#16A34A' : '#64748B'}" stroke-width="${fast === 'A1' ? 2 : 1}"/>
+      <text x="222" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Vak A1</text>
+      <text x="222" y="33" text-anchor="middle" font-size="7.2" fill="${fast === 'A1' ? '#166534' : '#475569'}">${fast === 'A1' ? 'A-snell.' : 'Vooraan'}</text>
+
+      <rect x="258" y="7" width="56" height="74" rx="4" fill="${buf === 'E1' ? '#EFF6FF' : '#FEF3C7'}" stroke="#334155" />
+      <text x="286" y="31" text-anchor="middle" font-size="8.5" font-weight="700" fill="#36404D">Docks</text>
+      <text x="286" y="45" text-anchor="middle" font-size="8" fill="#475569">1 · 2 · 3</text>
+      <text x="286" y="66" text-anchor="middle" font-size="7.2" fill="#1E40AF">${buf === 'E1' ? 'Vak E1 ✓' : 'Verre buf'}</text>
+
+      <line x1="${lineStartX}" y1="50" x2="252" y2="50" stroke="${strokeCol}" stroke-width="2.8" class="route-flow" />
+      <polygon points="256,50 248,45.5 248,54.5" fill="${strokeCol}" />
+      <text x="132" y="73" text-anchor="middle" font-size="8.3" font-weight="600" fill="#36404D">Picktijd: ${layout.avgPickMin.toFixed(1).replace('.', ',')} min/fiets · Dockaanvoer: ${layout.dockTransferMin} min</text>
+    </svg>`;
+  }
+
+  global.FlevoCore = {
+    getState,
+    saveState,
+    updateLayoutImpact,
+    markCompleted,
+    isEmbedMode,
+    applyEmbedMode,
+    Sound,
+    bindHeaderControls,
+    setHelpContent,
+    shuffleArray,
+    escapeHtml,
+    feedbackHtml,
+    stepListHtml,
+    svgDefs,
+    bikeMiniSvg,
+    avatarSvg,
+    renderMiniLoodsSvg
+  };
+})(window);
+
+
+/* Oefening 2 (v3.0): Zelf pickshifts berekenen, scherp budget, gokvrije coaching (B1-K4-W3) + vloeropdrachtkaartje */
+(function (global) {
+  'use strict';
+
+  const STAFF_BASE = [
+    { id: 'anouk', name: 'Anouk', role: 'Vast', rate: 28, rt: true, ept: true, ctrl: true, avail: ['ochtend', 'middag'], shirt: '#0F766E', skin: '#EBB48E' },
+    { id: 'bram', name: 'Bram', role: 'Vast', rate: 26, rt: false, ept: true, ctrl: true, avail: ['ochtend', 'middag'], shirt: '#1E40AF', skin: '#F0C09B' },
+    { id: 'daan', name: 'Daan', role: 'Vast', rate: 27, rt: true, ept: true, ctrl: false, avail: ['ochtend'], shirt: '#4338CA', skin: '#D49A74' },
+    { id: 'fatima', name: 'Fatima', role: 'Vast', rate: 26, rt: false, ept: true, ctrl: true, avail: ['ochtend', 'middag'], shirt: '#7C3AED', skin: '#C68A62' },
+    { id: 'sanne', name: 'Sanne', role: 'Leerling', rate: 22, rt: false, ept: true, ctrl: false, avail: ['ochtend', 'middag'], shirt: '#0369A1', skin: '#F3C7A6' },
+    { id: 'koen', name: 'Koen', role: 'Uitzend', rate: 36, rt: true, ept: true, ctrl: false, avail: ['ochtend', 'middag'], shirt: '#475569', skin: '#E2AC85' }
+  ];
+
+  /* Alle 4 opties per ronde hebben gelijkwaardige lengte (~88-108 tekens) en realistische afleiders (anti-gokken). */
+  const VARIANTS = [
+    {
+      id: 'v1',
+      label: 'Variant A · Daan alleen ochtend · scherp budget € 730',
+      bikes: 220,
+      budget: 730,
+      staffOverride: {},
+      brief: 'Bereken eerst hoeveel 4-uurs EPT-shifts nodig zijn uit je loodsplan, plan het team scherp binnen € 730 en begeleid Sanne op de vloer inclusief taakkaart.',
+      coaching: {
+        person: 'Sanne',
+        role: 'leerling orderpicker',
+        shirt: '#0369A1',
+        skin: '#F3C7A6',
+        situation: 'Sanne rijdt gehaast met de EPT door gang A1 zonder haar veiligheidsvest en zet twee dealerorders door elkaar op de buffer.',
+        rounds: [
+          {
+            prompt: 'Stap 1 · Hoe spreek je Sanne direct aan op de werkvloer?',
+            options: [
+              { id: 'ok', text: 'Laat de EPT stilzetten, vraag rustig het vest aan te trekken en bepaal samen welke order eerst gaat.', score: 'ok', reaction: 'Sanne trekt direct haar gele vest aan: "Fijn dat je me helpt om eerst overzicht te maken."' },
+              { id: 'unsafe', text: 'Laat het vest tijdens deze drukke wave even liggen zodat de spoedfietsen op tijd op het dock staan.', score: 'unsafe', reaction: 'Veiligheidsblokkade! Werken zonder verplichte PBM verhoogt het aanrijdrisico direct.' },
+              { id: 'harsh', text: 'Spreek haar direct waar alle collega’s bij staan stevig aan zodat ze het vest nooit meer vergeet.', score: 'warn', reaction: 'Sanne klapt dicht door de publieke toon en werkt nog gejaagder.' },
+              { id: 'takeover', text: 'Neem de EPT direct van haar over om de achterstand weg te werken en stuur haar even naar de kantine.', score: 'warn', reaction: 'Je verliest overzicht als supervisor en Sanne leert niet hoe ze de piek veilig aanpakt.' }
+            ]
+          },
+          {
+            prompt: 'Stap 2 · Sanne vindt de druk hoog. Hoe begeleid je haar verder?',
+            options: [
+              { id: 'ok', text: 'Geef één duidelijke orderprioriteit, licht de scanstap kort toe en geef waardering voor haar inzet.', score: 'ok', reaction: 'Sanne werkt nu rustig, veilig en zonder scan-fouten door naar de expeditiebuffer.' },
+              { id: 'vague', text: 'Stel haar gerust dat piekdruk erbij hoort en laat haar zelf bepalen welke kar ze het liefst pakt.', score: 'warn', reaction: 'Zonder duidelijke prioriteit blijven vroege cut-offorders liggen.' },
+              { id: 'unsafe', text: 'Laat haar de dubbele barcode-scan tijdelijk overslaan zodat ze twintig minuten per wave inhaalt.', score: 'unsafe', reaction: 'Onveilige/foutgevoelige instructie: zonder scan ontstaan manco’s en daalt OTIF onder 95%.' },
+              { id: 'shift', text: 'Haal haar vandaag van het orderpicken af en laat haar de hele middag lege dozen opruimen.', score: 'warn', reaction: 'Je verliest 4 kostbare pickuren en demotiveert een leerling.' }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: 'v2',
+      label: 'Variant B · Anouk middag ziek · budget € 765',
+      bikes: 220,
+      budget: 765,
+      staffOverride: { anouk: ['ochtend'] },
+      brief: 'Anouk meldt zich ziek voor de middag. Bereken de benodigde EPT-shifts, vang het reachtruck-gat op binnen € 765 en begeleid Bram op de werkvloer.',
+      coaching: {
+        person: 'Bram',
+        role: 'EPT-orderpicker',
+        shirt: '#1E40AF',
+        skin: '#F0C09B',
+        situation: 'Bram wil de uitval van Anouk opvangen en biedt aan zonder certificaat even twee pallets met de reachtruck uit het vak te halen.',
+        rounds: [
+          {
+            prompt: 'Stap 1 · Hoe reageer je op Brams voorstel?',
+            options: [
+              { id: 'ok', text: 'Waardeer zijn hulp, maar zeg helder dat rijden zonder RT-certificaat niet mag en wijs zijn EPT-taak.', score: 'ok', reaction: 'Bram knikt: "Helder, ik pak de EPT-spoedwave direct op als jij de reachtruck regelt."' },
+              { id: 'unsafe', text: 'Sta hem toe heel rustig die twee onderste pallets te pakken omdat hij al jaren naast de truck werkt.', score: 'unsafe', reaction: 'Veiligheidsblokkade! Rijden op een reachtruck zonder geldig certificaat is verboden (Arbo).' },
+              { id: 'harsh', text: 'Zeg kortaf dat hij zich niet met het rooster moet bemoeien en zonder discussie zijn EPT moet pakken.', score: 'warn', reaction: 'Bram voelt zich afgesnauwd terwijl hij juist wilde meedenken; motivatie daalt.' },
+              { id: 'ignore', text: 'Laat zijn aanbod even rusten, loop door naar kantoor en mail later wel wie de reachtruck overneemt.', score: 'warn', reaction: 'Onduidelijkheid op de vloer; Bram wacht af en kostbare tijd gaat verloren.' }
+            ]
+          },
+          {
+            prompt: 'Stap 2 · Hoe stuur je Bram constructief aan voor de middagshift?',
+            options: [
+              { id: 'ok', text: 'Benoem welke twee dealerwaves voorrang hebben, check de bufferruimte en spreek een kort checkmoment af.', score: 'ok', reaction: 'Bram werkt gericht en gemotiveerd door; de aanvoer naar de docks blijft op schema.' },
+              { id: 'vague', text: 'Laat hem op basis van zijn ervaring zelf kiezen welke fietsen het snelst bij de laaddocks staan.', score: 'warn', reaction: 'Zonder duidelijke cut-offvolgorde komen spoedritten in de knel.' },
+              { id: 'unsafe', text: 'Vraag of hij zijn verplichte middagpauze wil overslaan zodat het urentekort direct wordt weggewerkt.', score: 'unsafe', reaction: 'Strijdig met de Arbeidstijdenwet; verhoogt vermoeidheid en foutkans.' },
+              { id: 'takeover', text: 'Laat hem een half uur wachten bij de kantine totdat de uitzendkracht op de reachtruck is ingewerkt.', score: 'warn', reaction: 'Je verliest kostbare EPT-picktijd midden in de piek.' }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: 'v3',
+      label: 'Variant C · Extra piek (+45 fietsen) · budget € 835',
+      bikes: 265,
+      budget: 835,
+      staffOverride: {},
+      brief: 'Door een extra dealerorder stijgt het volume naar 265 fietsen. Bereken zelf het extra benodigde EPT-shiftblok, blijf binnen € 835 en begeleid Sanne.',
+      coaching: {
+        person: 'Sanne',
+        role: 'leerling orderpicker',
+        shirt: '#0369A1',
+        skin: '#F3C7A6',
+        situation: 'Sanne twijfelt tussen de grote order (cut-off 15:30) en de kleine spoedorder (13:00) en zet een fietsenpallet scheef op de EPT-vork.',
+        rounds: [
+          {
+            prompt: 'Stap 1 · Hoe stuur je Sanne direct aan?',
+            options: [
+              { id: 'ok', text: 'Laat eerst de pallet recht op de vork zetten, leg uit dat cut-off 13:00 voorgaat en bevestig de volgorde.', score: 'ok', reaction: 'Sanne zet de lading stabiel neer en start direct met de spoedorder van 13:00.' },
+              { id: 'unsafe', text: 'Laat die scheve pallet voor het laatste korte stukje staan zodat de spoedorder snel bij Dock 1 is.', score: 'unsafe', reaction: 'Veiligheidsblokkade! Instabiele lading op een EPT kan kantelen.' },
+              { id: 'harsh', text: 'Zeg dat ze na twee weken nu zelf had moeten weten hoe cut-offtijden en een EPT werken op de vloer.', score: 'warn', reaction: 'Sanne wordt onzeker en durft bij een volgend knelpunt geen vragen te stellen.' },
+              { id: 'vague', text: 'Geef aan dat alle orders vandaag belangrijk zijn en dat ze beide ritten tegelijk kan bijhouden.', score: 'warn', reaction: 'Door elkaar picken geeft dubbele loopmeters en vertraging.' }
+            ]
+          },
+          {
+            prompt: 'Stap 2 · Hoe sluit je de begeleiding motiverend af?',
+            options: [
+              { id: 'ok', text: 'Geef waardering dat ze op tijd om hulp vroeg, herhaal het doel en vraag een seintje zodra Dock 1 staat.', score: 'ok', reaction: 'Sanne werkt veilig en zelfverzekerd door; de 13:00-cut-off wordt gehaald.' },
+              { id: 'takeover', text: 'Loop de komende twee uur elke vijf minuten langs haar EPT om elke individuele fietsdoos na te kijken.', score: 'warn', reaction: 'Micromanagement kost jouw tijd als supervisor en geeft geen zelfvertrouwen.' },
+              { id: 'unsafe', text: 'Adviseer haar iets harder door de bochten bij de expeditiebuffer te rijden om tijd terug te winnen.', score: 'unsafe', reaction: 'Onveilig rijgedrag in een drukke expeditiezone is verboden.' },
+              { id: 'ignore', text: 'Knipper kort met je duim en loop zonder concrete vervolgafspraak door naar de andere magazijngang.', score: 'warn', reaction: 'Je mist zicht op de voortgang richting de spoed-cut-off.' }
+            ]
+          }
+        ]
+      }
+    }
+  ];
+
+  const SLOTS = [
+    { id: 'rt_o', station: 'rt', label: 'Ochtend', shift: 'ochtend', type: 'rt', hours: 4, x: 24, y: 120, w: 94, h: 52 },
+    { id: 'rt_m', station: 'rt', label: 'Middag', shift: 'middag', type: 'rt', hours: 4, x: 126, y: 120, w: 94, h: 52 },
+    { id: 'ept_o1', station: 'ept', label: 'Ochtend 1', shift: 'ochtend', type: 'ept', hours: 4, x: 256, y: 120, w: 100, h: 52 },
+    { id: 'ept_o2', station: 'ept', label: 'Ochtend 2', shift: 'ochtend', type: 'ept', hours: 4, x: 364, y: 120, w: 100, h: 52 },
+    { id: 'ept_m1', station: 'ept', label: 'Middag 1', shift: 'middag', type: 'ept', hours: 4, x: 256, y: 180, w: 100, h: 52 },
+    { id: 'ept_m2', station: 'ept', label: 'Middag 2', shift: 'middag', type: 'ept', hours: 4, x: 364, y: 180, w: 100, h: 52 },
+    { id: 'ctrl_o', station: 'ctrl', label: 'Ochtend', shift: 'ochtend', type: 'ctrl', hours: 4, x: 500, y: 120, w: 94, h: 52 },
+    { id: 'ctrl_m', station: 'ctrl', label: 'Middag', shift: 'middag', type: 'ctrl', hours: 4, x: 602, y: 120, w: 94, h: 52 }
+  ];
+
+  const HELP_HTML = `
+    <div class="row-between">
+      <strong>Hulp &amp; vaktaal · Oefening 2 (Rooster, Rekenen &amp; Begeleiding)</strong>
+      <button type="button" class="btn btn-sm" data-close-help>Sluiten</button>
+    </div>
+    <div class="help-grid">
+      <div class="help-item">
+        <h4>Zelf pickshifts berekenen</h4>
+        <p style="margin:4px 0 0;"><code>Pickuren = (aantal fietsen × picktijd in min) / 60</code>.<br>
+        Deel door <strong>4 uur</strong> per shift en rond altijd <strong>naar boven</strong> af naar hele shifts (bv. 11,4u → 3 shifts = 12u).</p>
+      </div>
+      <div class="help-item">
+        <h4>Scherp piekbudget &amp; bevoegdheid</h4>
+        <p style="margin:4px 0 0;">Zet alleen <code>RT ✓</code> op de reachtruck. Gebruik vaste krachten en leerling slim; huur alleen uitzendkracht Koen (€ 36/u) in wanneer vaste RT-capaciteit echt ontbreekt.</p>
+      </div>
+      <div class="help-item">
+        <h4>Begeleiden &amp; Taakkaart (B1-K4-W3, p. 16)</h4>
+        <p style="margin:4px 0 0;">Combineer een veilige, motiverende aanpak met een concrete <strong>1e prioriteit</strong> (vroegste cut-off) en een <strong>opvolgcheck</strong> over 30 minuten.</p>
+      </div>
+    </div>`;
+
+  function mountGame2(container, options) {
+    const opts = options || {};
+    let variantIndex = opts.initialVariant || 0;
+    let calcShifts = null; // student's own calculated 4h EPT shift count (2, 3, or 4)
+    let calcConfirmed = false;
+    let assignments = {};
+    let selectedStaffId = null;
+    let coachingChoice = [null, null];
+    let coachingShuffled = [];
+    let taskCard = { prio: '', check: '' }; // vloeropdrachtkaartje!
+    let practiceMode = false;
+    let zoomed = false;
+    let errors = 0;
+    let stepErrors = { calc: 0, rt: 0, ept: 0, coach: 0 };
+    let finished = false;
+    let lastFeedback = {
+      kind: 'info',
+      title: 'Stap 1: Bereken eerst de benodigde EPT-shifts uit het loodsplan',
+      text: 'Gebruik het aantal fietsen en de picktijd (min/fiets) uit je loodsplan om het aantal 4-uurs EPT-shifts te bepalen. Plan daarna het team binnen budget.'
+    };
+
+    FlevoCore.setHelpContent(HELP_HTML);
+    function currentVariant() { return VARIANTS[variantIndex % VARIANTS.length]; }
+    function addError(key) {
+      if (practiceMode) return;
+      errors++;
+      if (key && stepErrors[key] !== undefined) stepErrors[key]++;
+    }
+
+    function initCoachingShuffle() {
+      const v = currentVariant();
+      coachingShuffled = v.coaching.rounds.map((r, idx) =>
+        FlevoCore.shuffleArray(r.options, variantIndex * 10 + idx + 3)
+      );
+    }
+    initCoachingShuffle();
+
+    function getStaffList() {
+      const v = currentVariant();
+      return STAFF_BASE.map(p => ({ ...p, avail: v.staffOverride[p.id] ? v.staffOverride[p.id] : p.avail }));
+    }
+
+    function evaluate() {
+      const v = currentVariant();
+      const layout = FlevoCore.getState().layout;
+      const staff = getStaffList();
+      const staffMap = {};
+      staff.forEach(p => { staffMap[p.id] = p; });
+
+      const requiredPickHours = Math.min(16, +((v.bikes * layout.avgPickMin) / 60).toFixed(1));
+      const requiredShifts = Math.min(4, Math.ceil(requiredPickHours / 4));
+      // If suboptimal Game 1 layout forces an extra 4h shift beyond baseline, note budget pressure transparently
+      const baseShifts = Math.ceil((v.bikes * 3.1) / 60 / 4);
+      const effectiveBudget = v.budget + (requiredShifts > baseShifts ? 105 : 0);
+
+      let plannedPickHours = 0, plannedRtHours = 0, plannedCtrlHours = 0, totalCost = 0;
+      const safetyIssues = [];
+      const planIssues = [];
+      const badSlots = {};
+      const usedPerShift = { ochtend: {}, middag: {} };
+
+      SLOTS.forEach(slot => {
+        const sid = assignments[slot.id];
+        if (!sid) return;
+        const p = staffMap[sid];
+        if (!p) return;
+        totalCost += p.rate * slot.hours;
+
+        if (!p.avail.includes(slot.shift)) {
+          safetyIssues.push(`${p.name} is niet beschikbaar in de ${slot.shift}.`);
+          badSlots[slot.id] = 'Niet besch.';
+        }
+        if (usedPerShift[slot.shift][sid]) {
+          safetyIssues.push(`Dubbele inplanning: ${p.name} staat tweemaal in de ${slot.shift}.`);
+          badSlots[slot.id] = 'Dubbel!';
+        }
+        usedPerShift[slot.shift][sid] = true;
+
+        if (slot.type === 'rt') {
+          if (!p.rt) { safetyIssues.push(`Veiligheidsblokkade: ${p.name} heeft geen RT-certificaat.`); badSlots[slot.id] = '⛔ Geen RT'; }
+          else plannedRtHours += slot.hours;
+        } else if (slot.type === 'ept') {
+          plannedPickHours += slot.hours;
+        } else if (slot.type === 'ctrl') {
+          if (!p.ctrl) { planIssues.push(`${p.name} is niet bevoegd voor zelfstandige laadcontrole.`); badSlots[slot.id] = 'Geen Ctrl'; }
+          else plannedCtrlHours += slot.hours;
+        }
+      });
+
+      const calcOk = calcConfirmed && calcShifts === requiredShifts;
+      if (!calcOk) planIssues.push(`Bereken en bevestig eerst het benodigde aantal 4-uurs EPT-shifts uit het loodsplan.`);
+      if (plannedRtHours < 8) planIssues.push(`Reachtruck: ${plannedRtHours}/8 uur gedekt.`);
+      if (plannedPickHours < requiredPickHours) planIssues.push(`EPT-pickuren tekort: ${plannedPickHours}u gepland (${requiredShifts} shifts van 4u nodig).`);
+      if (plannedCtrlHours < 8) planIssues.push(`Verzendklaar/laadcontrole: ${plannedCtrlHours}/8 uur gedekt.`);
+      if (totalCost > effectiveBudget) planIssues.push(`Piekbudget overschreden: € ${totalCost} (max € ${effectiveBudget}). Kies goedkopere vaste inzet waar mogelijk.`);
+
+      let coachingOk = true, coachingDoneCount = 0;
+      coachingChoice.forEach((cid, idx) => {
+        if (!cid) { coachingOk = false; return; }
+        const opt = v.coaching.rounds[idx].options.find(o => o.id === cid);
+        if (opt) {
+          coachingDoneCount++;
+          if (opt.score === 'unsafe') { safetyIssues.push(`Onveilige begeleiding (stap ${idx + 1}): herstel je vloerinstructie.`); coachingOk = false; }
+          else if (opt.score !== 'ok') { planIssues.push(`Begeleiding stap ${idx + 1} kan duidelijker en motiverender.`); coachingOk = false; }
+        }
+      });
+
+      const taskCardOk = taskCard.prio === 'cutoff' && taskCard.check === '30m';
+      if (!taskCardOk) planIssues.push(`Stel op het vloeropdrachtkaartje voor ${v.coaching.person} de juiste prioriteit en opvolgcheck in.`);
+
+      const pickRatio = Math.min(1, plannedPickHours / Math.max(1, requiredPickHours));
+      const estOtif = Math.min(99, Math.round(62 + pickRatio * 24 + (plannedRtHours >= 8 ? 6 : 0) + (plannedCtrlHours >= 8 ? 5 : 0) + (coachingOk && taskCardOk ? 2 : -4)));
+
+      return {
+        layout, staff, staffMap, requiredPickHours, requiredShifts, effectiveBudget,
+        plannedPickHours, plannedRtHours, plannedCtrlHours, totalCost,
+        safetyIssues, planIssues, badSlots, calcOk, coachingOk, coachingDoneCount, taskCardOk, estOtif
+      };
+    }
+
+    function confirmCalc(shiftChoice) {
+      calcShifts = shiftChoice;
+      const ev = evaluate();
+      if (shiftChoice === ev.requiredShifts) {
+        calcConfirmed = true;
+        FlevoCore.Sound.ok();
+        lastFeedback = {
+          kind: 'ok',
+          title: `Juiste capaciteitsberekening: ${shiftChoice} EPT-shifts (${shiftChoice * 4} uur)`,
+          text: `${currentVariant().bikes} fietsen × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} min / 60 = ${ev.requiredPickHours.toFixed(1).replace('.', ',')} pickuren → je hebt ${shiftChoice} blokken van 4 uur nodig.`
+        };
+      } else {
+        calcConfirmed = false;
+        addError('calc');
+        FlevoCore.Sound.warn();
+        lastFeedback = {
+          kind: 'warn',
+          title: `${shiftChoice} shifts (${shiftChoice * 4}u) klopt niet met het loodsplan`,
+          text: shiftChoice < ev.requiredShifts ? 'Te weinig pickuren: de uitgaande orders halen de cut-off niet.' : 'Onnodig veel shifts: dit drukt op het scherpe piekbudget.',
+          hint: `Reken zelf uit: (${currentVariant().bikes} × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')}) / 60 en deel het aantal uren door 4 (naar boven afronden).`
+        };
+      }
+      render();
+    }
+
+    function placeStaffOnSlot(slotId, staffId) {
+      const slot = SLOTS.find(s => s.id === slotId);
+      const person = getStaffList().find(p => p.id === staffId);
+      if (!staffId) delete assignments[slotId];
+      else assignments[slotId] = staffId;
+      selectedStaffId = null;
+      finished = false;
+
+      const ev = evaluate();
+      if (person && slot && slot.type === 'rt' && !person.rt) {
+        addError('rt'); FlevoCore.Sound.danger();
+        lastFeedback = { kind: 'danger', title: `Veiligheidsblokkade: ${person.name} heeft geen RT-certificaat`, text: 'Alleen gecertificeerde medewerkers (RT ✓) mogen op de reachtruck rijden. Klik het vak om te herstellen.', hint: 'Kijk naar de badge "RT ✓" op de magneetkaarten.' };
+      } else if (ev.badSlots[slotId]) {
+        addError(slot.type === 'rt' ? 'rt' : 'ept'); FlevoCore.Sound.danger();
+        lastFeedback = { kind: 'danger', title: `Roosterconflict op ${slot.label}`, text: ev.safetyIssues[0] || ev.planIssues[0], hint: 'Controleer beschikbaarheid en plan niemand dubbel in hetzelfde dagdeel.' };
+      } else if (ev.totalCost > ev.effectiveBudget) {
+        addError('ept'); FlevoCore.Sound.warn();
+        lastFeedback = { kind: 'warn', title: `Budget overschreden (€ ${ev.totalCost} > € ${ev.effectiveBudget})`, text: 'Met deze combinatie ga je over het piekbudget. Gebruik dure inhuur (€ 36/u) alleen als het echt niet anders kan.' };
+      } else if (person) {
+        FlevoCore.Sound.click();
+        lastFeedback = { kind: 'info', title: `${person.name} ingepland op ${slot.type.toUpperCase()} (${slot.label})`, text: `Kosten: € ${ev.totalCost} / € ${ev.effectiveBudget} · EPT: ${ev.plannedPickHours}u.` };
+      }
+      render();
+    }
+
+    function handleCoaching(roundIdx, optId) {
+      const v = currentVariant();
+      const opt = v.coaching.rounds[roundIdx].options.find(o => o.id === optId);
+      coachingChoice[roundIdx] = optId;
+      finished = false;
+      if (opt.score === 'unsafe') { addError('coach'); FlevoCore.Sound.danger(); lastFeedback = { kind: 'danger', title: 'Veiligheidsblokkade in vloergesprek', text: opt.reaction, hint: 'PBM, certificaten en veilige werkwijze gaan altijd vóór pieksnelheid.' }; }
+      else if (opt.score === 'warn') { addError('coach'); FlevoCore.Sound.warn(); lastFeedback = { kind: 'warn', title: 'Gevolg op de werkvloer', text: opt.reaction, hint: 'Geef heldere prioriteit, blijf motiverend en voorkom onduidelijkheid of micromanagement.' }; }
+      else { FlevoCore.Sound.ok(); lastFeedback = { kind: 'ok', title: 'Sterke begeleiding op de vloer', text: opt.reaction }; }
+      render();
+    }
+
+    function checkAll() {
+      const ev = evaluate();
+      const v = currentVariant();
+      if (ev.safetyIssues.length > 0) {
+        addError('rt'); FlevoCore.Sound.danger();
+        lastFeedback = { kind: 'danger', title: 'Bevestigen geblokkeerd door veiligheids- of roosterfout', text: ev.safetyIssues[0] };
+        render(); return;
+      }
+      if (ev.planIssues.length > 0) {
+        addError('ept'); FlevoCore.Sound.warn();
+        lastFeedback = { kind: 'warn', title: practiceMode ? 'Proefcheck: nog aandachtspunten (telt niet mee)' : 'Berekening, rooster of vloerbegeleiding nog niet rond', text: ev.planIssues.join(' ') };
+        render(); return;
+      }
+      if (practiceMode) {
+        FlevoCore.Sound.ok();
+        lastFeedback = { kind: 'ok', title: 'Proefcheck geslaagd! (telt niet mee)', text: `Rooster (€ ${ev.totalCost}), berekening en coaching kloppen. Zet Proefpoging uit om definitief te bevestigen.` };
+        render(); return;
+      }
+      finished = true;
+      FlevoCore.Sound.ok();
+      FlevoCore.markCompleted('game2', { errors, variant: v.id });
+      lastFeedback = {
+        kind: 'ok',
+        title: 'Ploegenrooster, berekening & vloerbegeleiding goedgekeurd!',
+        text: `${ev.requiredShifts} EPT-shifts berekend en scherp ingepland voor € ${ev.totalCost} (binnen € ${ev.effectiveBudget}), OTIF-basis ${ev.estOtif}% en duidelijke taakkaart voor ${v.coaching.person}.`
+      };
+      render();
+    }
+
+    function renderPlanboardSvg(ev) {
+      const rtOk = ev.plannedRtHours >= 8;
+      const eptOk = ev.plannedPickHours >= ev.requiredPickHours;
+      const ctrlOk = ev.plannedCtrlHours >= 8;
+      const eptHeader = ev.calcOk ? `${ev.plannedPickHours}/${ev.requiredShifts * 4}u (${ev.requiredShifts} shifts)` : `${ev.plannedPickHours}u (bereken eerst)`;
+
+      const slotsSvg = SLOTS.map(sl => {
+        const sid = assignments[sl.id];
+        const p = sid ? ev.staffMap[sid] : null;
+        const bad = ev.badSlots[sl.id];
+        const fill = bad ? '#FEE2E2' : (p ? '#ECFDF5' : '#FFFFFF');
+        const stroke = bad ? '#DC2626' : (selectedStaffId ? '#D84000' : (p ? '#16A34A' : '#94A3B8'));
+        return `<g class="svg-hit" role="button" tabindex="0" data-board-slot="${sl.id}" aria-label="${sl.type.toUpperCase()} ${sl.label}: ${p ? p.name : 'leeg'}">
+          <rect x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${(bad || selectedStaffId || p) ? 2.2 : 1.3}" ${!p ? 'stroke-dasharray="5 3"' : ''}/>
+          <text x="${sl.x + sl.w / 2}" y="${sl.y + 14}" text-anchor="middle" font-size="8.2" font-weight="700" fill="#475569">${sl.label}</text>
+          ${p ? `${FlevoCore.avatarSvg(sl.x + 20, sl.y + 34, p.shirt, p.skin, !bad)}<text x="${sl.x + 38}" y="${sl.y + 32}" font-size="9.8" font-weight="800" fill="${bad ? '#991B1B' : '#166534'}">${p.name}</text><text x="${sl.x + 38}" y="${sl.y + 44}" font-size="8" font-weight="600" fill="${bad ? '#DC2626' : '#475569'}">${bad || `€${p.rate * 4} · 4u`}</text>`
+            : `<text x="${sl.x + sl.w / 2}" y="${sl.y + 34}" text-anchor="middle" font-size="11" font-weight="700" fill="${selectedStaffId ? '#D84000' : '#94A3B8'}">${selectedStaffId ? '+ Plaats' : '+'}</text>`}
+        </g>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 720 250" role="img" aria-label="Visueel ploegen- en materieelplanbord FlevoBike DC">
+        ${FlevoCore.svgDefs('g2', '#16A34A')}
+        <rect x="4" y="4" width="712" height="242" rx="12" fill="url(#g2-floor)" stroke="#94A3B8" stroke-width="1.6"/>
+        <rect x="4" y="4" width="712" height="242" rx="12" fill="url(#g2-grid)"/>
+
+        <g filter="url(#g2-sh)">
+          <rect x="14" y="14" width="216" height="222" rx="10" fill="url(#g2-paper)" stroke="${rtOk ? '#16A34A' : '#94A3B8'}" stroke-width="1.8"/>
+          <rect x="14" y="14" width="216" height="26" rx="10" fill="#334155"/>
+          <text x="122" y="31" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">1. REACHTRUCK (${ev.plannedRtHours}/8u)</text>
+          <rect x="74" y="64" width="48" height="30" rx="5" fill="#F59E0B" stroke="#92400E" stroke-width="1.2"/>
+          <rect x="82" y="50" width="28" height="16" rx="2" fill="none" stroke="#334155" stroke-width="2.2"/>
+          <rect x="122" y="46" width="6" height="52" rx="1" fill="url(#g2-steel)"/>
+          <rect x="128" y="88" width="28" height="4.5" rx="1" fill="#475569"/>
+          <rect x="132" y="66" width="22" height="20" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+          <circle cx="85" cy="98" r="7" fill="#1E293B"/><circle cx="112" cy="98" r="7" fill="#1E293B"/>
+          <text x="122" y="112" text-anchor="middle" font-size="8.4" font-weight="700" fill="#92400E">Verplicht: RT-certificaat ✓</text>
+          <text x="122" y="200" text-anchor="middle" font-size="8.4" fill="#475569">Klik kaart onderin → klik slot</text>
+        </g>
+
+        <g filter="url(#g2-sh)">
+          <rect x="244" y="14" width="232" height="222" rx="10" fill="url(#g2-paper)" stroke="${eptOk && ev.calcOk ? '#16A34A' : '#94A3B8'}" stroke-width="1.8"/>
+          <rect x="244" y="14" width="232" height="26" rx="10" fill="#0F766E"/>
+          <text x="360" y="31" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">2. ORDERPICKEN EPT · ${eptHeader}</text>
+          <rect x="304" y="70" width="32" height="24" rx="4" fill="#0F766E" stroke="#134E4A"/>
+          <line x1="308" y1="70" x2="296" y2="54" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="336" y="86" width="58" height="6" rx="1" fill="#475569"/>
+          <rect x="342" y="58" width="46" height="26" rx="3" fill="url(#g2-box)" stroke="#854D0E"/>
+          ${FlevoCore.bikeMiniSvg(352, 64, '#0F766E')}
+          <circle cx="316" cy="98" r="6" fill="#1E293B"/><circle cx="386" cy="98" r="5" fill="#1E293B"/>
+          <text x="360" y="112" text-anchor="middle" font-size="8.3" font-weight="600" fill="#334155">${currentVariant().bikes} fietsen × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} m/fiets</text>
+        </g>
+
+        <g filter="url(#g2-sh)">
+          <rect x="490" y="14" width="216" height="222" rx="10" fill="url(#g2-paper)" stroke="${ctrlOk ? '#16A34A' : '#94A3B8'}" stroke-width="1.8"/>
+          <rect x="490" y="14" width="216" height="26" rx="10" fill="#1E3A5F"/>
+          <text x="598" y="31" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">3. VERZENDKLAAR (${ev.plannedCtrlHours}/8u)</text>
+          <rect x="540" y="74" width="116" height="24" rx="3" fill="url(#g2-wood)" stroke="#78350F"/>
+          <rect x="554" y="52" width="32" height="22" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+          <rect x="596" y="54" width="22" height="20" rx="2" fill="#FFFFFF" stroke="#334155"/>
+          <rect x="626" y="58" width="18" height="16" rx="2" fill="#334155"/>
+          <rect x="629" y="61" width="12" height="7" rx="1" fill="url(#g2-lcd)"/>
+          <text x="598" y="112" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1E40AF">Vereist: Laadcontrole ✓</text>
+          <text x="598" y="200" text-anchor="middle" font-size="8.4" fill="#475569">4u effectief/shift (incl. pauze)</text>
+        </g>
+
+        ${slotsSvg}
+      </svg>`;
+    }
+
+    function renderCoachingSceneSvg(v, ev) {
+      const c1 = coachingChoice[0] ? v.coaching.rounds[0].options.find(o => o.id === coachingChoice[0]) : null;
+      const c2 = coachingChoice[1] ? v.coaching.rounds[1].options.find(o => o.id === coachingChoice[1]) : null;
+      let safetyPct = 35, clarityPct = 30, motivPct = 55, hasVest = false, borderCol = '#94A3B8';
+      let bubble = v.coaching.situation;
+
+      if ((c1 && c1.score === 'unsafe') || (c2 && c2.score === 'unsafe')) {
+        safetyPct = 10; motivPct = 40; borderCol = '#DC2626';
+        bubble = (c2 && c2.score === 'unsafe') ? c2.reaction : c1.reaction;
+      } else if (c1 && c1.score === 'ok' && c2 && c2.score === 'ok') {
+        safetyPct = 100; clarityPct = ev.taskCardOk ? 100 : 75; motivPct = 95; hasVest = true; borderCol = '#16A34A';
+        bubble = c2.reaction;
+      } else if (c1 && c1.score === 'ok') {
+        safetyPct = 95; clarityPct = 60; motivPct = 80; hasVest = true; borderCol = '#2563EB';
+        bubble = c1.reaction;
+      } else if (c1 || c2) {
+        safetyPct = 45; clarityPct = 40; motivPct = 30; borderCol = '#D97706';
+        bubble = (c2 || c1).reaction;
+      }
+
+      const badgeTxt = taskCard.prio
+        ? `Taak: ${taskCard.prio === 'cutoff' ? 'Spoed cut-off' : (taskCard.prio === 'big' ? 'Grote order' : 'Vrij')} · Check: ${taskCard.check === '30m' ? '30 min' : (taskCard.check === 'end' ? 'Einde dienst' : '—')}`
+        : 'Nog geen vloeropdrachtkaart ingesteld';
+
+      const meter = (x, y, label, pct, col) => `
+        <text x="${x}" y="${y}" font-size="8.4" font-weight="700" fill="#475569">${label}</text>
+        <rect x="${x}" y="${y + 4}" width="118" height="8" rx="4" fill="#E2E8F0"/>
+        <rect x="${x}" y="${y + 4}" width="${Math.round(1.18 * pct)}" height="8" rx="4" fill="${col}"/>`;
+
+      return `<svg viewBox="0 0 720 138" role="img" aria-label="Vloerscène medewerkerbegeleiding met ${v.coaching.person}">
+        <rect x="4" y="4" width="712" height="130" rx="10" fill="#F8FAFC" stroke="${borderCol}" stroke-width="2"/>
+        <rect x="16" y="14" width="128" height="110" rx="8" fill="#E2E8F0" stroke="#CBD5E1"/>
+        ${FlevoCore.avatarSvg(60, 58, v.coaching.shirt, v.coaching.skin, hasVest)}
+        <rect x="90" y="60" width="40" height="28" rx="3" fill="url(#g2-box)" stroke="#854D0E"/>
+        ${FlevoCore.bikeMiniSvg(98, 66, '#0F766E')}
+        <text x="80" y="102" text-anchor="middle" font-size="9.4" font-weight="800" fill="#36404D">${v.coaching.person} (${hasVest ? 'PBM ✓' : 'PBM ⚠'})</text>
+        <rect x="22" y="108" width="116" height="13" rx="4" fill="${ev.taskCardOk ? '#DCFCE7' : '#FFFFFF'}"/>
+        <text x="80" y="117.5" text-anchor="middle" font-size="7.4" font-weight="700" fill="${ev.taskCardOk ? '#166534' : '#64748B'}">${ev.taskCardOk ? 'Taakkaart ✓ (30m)' : 'Taakkaart open'}</text>
+
+        <rect x="156" y="14" width="396" height="110" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+        <text x="168" y="31" font-size="9.4" font-weight="800" fill="#36404D">Vloersituatie · ${v.coaching.person} (${v.coaching.role})</text>
+        <foreignObject x="168" y="36" width="374" height="58">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Figtree,Arial,sans-serif;font-size:12.2px;line-height:1.35;color:#36404D;">${FlevoCore.escapeHtml(bubble)}</div>
+        </foreignObject>
+        <rect x="168" y="98" width="372" height="19" rx="4" fill="#F1F5F9"/>
+        <text x="176" y="110.5" font-size="8.4" font-weight="700" fill="#334155">📋 ${FlevoCore.escapeHtml(badgeTxt)}</text>
+
+        ${meter(570, 28, 'Veiligheid & PBM', safetyPct, safetyPct >= 80 ? '#16A34A' : (safetyPct <= 20 ? '#DC2626' : '#D97706'))}
+        ${meter(570, 64, 'Duidelijkheid taak', clarityPct, clarityPct >= 80 ? '#16A34A' : '#2563EB')}
+        ${meter(570, 100, 'Motivatie collega', motivPct, motivPct >= 75 ? '#16A34A' : (motivPct <= 40 ? '#D97706' : '#2563EB'))}
+      </svg>`;
+    }
+
+    function render() {
+      const v = currentVariant();
+      const ev = evaluate();
+      const hasSafety = ev.safetyIssues.length > 0;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const staffTrayHtml = ev.staff.map(p => {
+        const isSel = selectedStaffId === p.id;
+        const usedShifts = SLOTS.filter(sl => assignments[sl.id] === p.id).map(sl => sl.shift === 'ochtend' ? 'O' : 'M');
+        return `<button type="button" class="token-card ${isSel ? 'selected' : ''}" draggable="true" data-staff-token="${p.id}" aria-pressed="${isSel ? 'true' : 'false'}">
+          <div class="token-title"><span>${p.name} <span style="font-weight:500;color:var(--text-muted);font-size:0.78rem;">(${p.role})</span></span><span class="pill">€${p.rate}/u</span></div>
+          <div class="row-wrap" style="gap:4px;">
+            ${p.rt ? '<span class="pill pill-ok" style="font-size:0.7rem;padding:1px 6px;">RT ✓</span>' : '<span class="pill" style="font-size:0.7rem;padding:1px 6px;">Geen RT</span>'}
+            ${p.ctrl ? '<span class="pill pill-info" style="font-size:0.7rem;padding:1px 6px;">Ctrl ✓</span>' : ''}
+            <span style="font-size:0.73rem;color:var(--text-muted);">${p.avail.length === 2 ? 'O+M' : 'Alleen O'}</span>
+          </div>
+          <div style="font-size:0.75rem;font-weight:700;color:${isSel ? '#D84000' : '#475569'};">
+            ${isSel ? '→ Klik een vak op het bord' : (usedShifts.length ? `Ingepland: ${usedShifts.join('+')}` : 'Klik of sleep naar post')}
+          </div>
+        </button>`;
+      }).join('');
+
+      const coachingRoundsHtml = v.coaching.rounds.map((r, rIdx) => {
+        const optsList = coachingShuffled[rIdx] || r.options;
+        return `<div class="stack-xs" style="margin-top:8px;">
+          <strong style="font-size:0.88rem;">${FlevoCore.escapeHtml(r.prompt)}</strong>
+          <div class="choice-list">
+            ${optsList.map((o, oIdx) => `
+              <button type="button" class="choice-btn ${coachingChoice[rIdx] === o.id ? 'is-selected' : ''}" data-coach-round="${rIdx}" data-coach-opt="${o.id}">
+                <span class="choice-letter">${letters[oIdx]}</span>
+                <span>${FlevoCore.escapeHtml(o.text)}</span>
+              </button>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+
+      const stepsHtml = FlevoCore.stepListHtml([
+        { label: `EPT-shifts berekenen (${ev.calcOk ? `${ev.requiredShifts}×4u ✓` : 'open'})`, done: ev.calcOk, active: !ev.calcOk, errors: stepErrors.calc },
+        { label: `Reachtruck (8u, RT ✓)`, done: ev.plannedRtHours >= 8 && !hasSafety, active: ev.calcOk && ev.plannedRtHours < 8, danger: ev.safetyIssues.some(x => x.includes('RT')), errors: stepErrors.rt },
+        { label: `EPT (${ev.plannedPickHours}u), Ctrl (${ev.plannedCtrlHours}/8u) & budget ≤ €${ev.effectiveBudget}`, done: ev.plannedPickHours >= ev.requiredPickHours && ev.plannedCtrlHours >= 8 && ev.totalCost <= ev.effectiveBudget, active: ev.plannedRtHours >= 8 && (ev.plannedPickHours < ev.requiredPickHours || ev.plannedCtrlHours < 8 || ev.totalCost > ev.effectiveBudget), errors: stepErrors.ept },
+        { label: `Vloergesprek & taakkaart ${v.coaching.person}`, done: ev.coachingOk && ev.taskCardOk, active: ev.plannedCtrlHours >= 8 && !(ev.coachingOk && ev.taskCardOk), danger: ev.safetyIssues.some(x => x.includes('begeleiding')), errors: stepErrors.coach }
+      ]);
+
+      container.innerHTML = `
+        <div class="workbench-split ${zoomed ? 'is-zoomed' : ''}">
+          <div class="stage-col">
+            ${FlevoCore.feedbackHtml(lastFeedback.kind, lastFeedback.title, lastFeedback.text, lastFeedback.hint)}
+
+            <section class="card card-tight" aria-label="Capaciteitsberekening EPT-shifts">
+              <div class="row-between">
+                <div>
+                  <strong style="font-size:0.9rem;">Rekenstap · Hoeveel EPT-shifts van 4 uur zijn nodig?</strong>
+                  <div style="font-size:0.83rem;color:var(--text-muted);">Werkgegevens uit loodsplan: <strong>${v.bikes} fietsen</strong> × <strong>${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} min/fiets</strong> (4 effectieve pickuren per shift).</div>
+                </div>
+                <div class="row-wrap">
+                  ${[2, 3, 4].map(n => `<button type="button" class="btn btn-sm ${calcShifts === n && ev.calcOk ? 'btn-primary' : ''}" data-calc-shift="${n}">${n} shifts (${n * 4}u)</button>`).join('')}
+                </div>
+              </div>
+            </section>
+
+            <section class="bench-frame" aria-label="Visueel ploegen- en materieelplanbord">
+              <div class="bench-strip">
+                <span class="bench-kicker">Werkplek A · Ploegen- &amp; Materieelplanbord</span>
+                <div class="row-wrap">
+                  <button type="button" class="btn btn-sm btn-practice" id="g2-practice" aria-pressed="${practiceMode ? 'true' : 'false'}">${practiceMode ? '🧪 Proefpoging: AAN' : '🧪 Proefpoging: uit'}</button>
+                  <button type="button" class="btn btn-sm btn-toggle" id="g2-zoom" aria-pressed="${zoomed ? 'true' : 'false'}">${zoomed ? 'Verkleinen' : 'Vergroten'}</button>
+                </div>
+              </div>
+              <div class="bench-canvas">${renderPlanboardSvg(ev)}</div>
+              <div class="bench-tray stack-xs">
+                <div class="row-between">
+                  <strong style="font-size:0.88rem;">Medewerker-magneetkaarten (klik of sleep naar een post)</strong>
+                  <button type="button" class="btn btn-sm" id="g2-clear">Bord legen</button>
+                </div>
+                <div class="tray-grid">${staffTrayHtml}</div>
+              </div>
+            </section>
+
+            <section class="bench-frame" aria-label="Vloergesprek en taakkaart medewerkerbegeleiding">
+              <div class="bench-strip">
+                <span class="bench-kicker">Werkplek B · Medewerker begeleiden (B1-K4-W3, p. 16)</span>
+                <span class="pill ${ev.coachingOk && ev.taskCardOk ? 'pill-ok' : ''}">${ev.coachingDoneCount}/2 + taakkaart</span>
+              </div>
+              <div class="bench-canvas">${renderCoachingSceneSvg(v, ev)}</div>
+              <div class="bench-tray stack-sm">
+                ${coachingRoundsHtml}
+                <div style="border-top:1px solid var(--border-subtle);padding-top:10px;" class="stack-xs">
+                  <strong style="font-size:0.88rem;">Stap 3 · Vloeropdrachtkaartje voor ${v.coaching.person} instellen</strong>
+                  <div class="row-between">
+                    <span style="font-size:0.83rem;font-weight:600;">1e prioriteit:</span>
+                    <div class="row-wrap">
+                      <button type="button" class="btn btn-sm ${taskCard.prio === 'cutoff' ? 'btn-primary' : ''}" data-tc-prio="cutoff">Vroegste cut-off (spoed)</button>
+                      <button type="button" class="btn btn-sm ${taskCard.prio === 'big' ? 'btn-primary' : ''}" data-tc-prio="big">Grootste reguliere order</button>
+                      <button type="button" class="btn btn-sm ${taskCard.prio === 'free' ? 'btn-primary' : ''}" data-tc-prio="free">Zelf laten kiezen</button>
+                    </div>
+                  </div>
+                  <div class="row-between">
+                    <span style="font-size:0.83rem;font-weight:600;">Opvolgcheck:</span>
+                    <div class="row-wrap">
+                      <button type="button" class="btn btn-sm ${taskCard.check === '30m' ? 'btn-primary' : ''}" data-tc-check="30m">Korte check over 30 min</button>
+                      <button type="button" class="btn btn-sm ${taskCard.check === 'end' ? 'btn-primary' : ''}" data-tc-check="end">Pas aan einde dienst</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="side-col">
+            <section class="brief-card stack-xs">
+              <div class="row-wrap">
+                <span class="pill pill-kd">P2-K1-W1 p. 23–24 · B1-K4-W3 p. 16</span>
+                <span class="pill">5–10 min</span>
+              </div>
+              <h2 class="brief-title">Oefening 2 · Rooster &amp; Begeleiding</h2>
+              <div class="pill pill-info" style="align-self:flex-start;">${FlevoCore.escapeHtml(v.label)}</div>
+              <p style="margin:4px 0 0;font-size:0.87rem;">${FlevoCore.escapeHtml(v.brief)}</p>
+            </section>
+
+            <div class="ripple-bar">
+              <div><strong>Doorwerking fietsenloods:</strong> ${v.bikes} fietsen × <strong>${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} m/fiets</strong>${ev.calcOk ? ` = <strong>${ev.requiredPickHours.toFixed(1).replace('.', ',')} pickuren</strong>` : ' (reken zelf uit)'}</div>
+              ${FlevoCore.renderMiniLoodsSvg(ev.layout)}
+            </div>
+
+            <div class="safety-strip" role="note">
+              <span aria-hidden="true">⚠</span>
+              <div><strong>Veiligheid &amp; Arbo:</strong> Alleen RT-gecertificeerden op de reachtruck, geen dubbele shifts, verplichte pauze en altijd veilig aansturen op PBM.</div>
+            </div>
+
+            <div class="card card-tight stack-sm">
+              <div class="kpi-mini-grid">
+                <div class="kpi-tile ${ev.totalCost <= ev.effectiveBudget && ev.totalCost > 0 ? 'is-ok' : (ev.totalCost > ev.effectiveBudget ? 'is-danger' : '')}">
+                  <div class="kpi-label">Scherp piekbudget</div>
+                  <div class="kpi-value">€ ${ev.totalCost} / € ${ev.effectiveBudget}</div>
+                  <div class="kpi-sub">${ev.totalCost <= ev.effectiveBudget ? 'Binnen budget' : 'Overschreden'}</div>
+                </div>
+                <div class="kpi-tile ${ev.estOtif >= 95 ? 'is-ok' : 'is-warn'}">
+                  <div class="kpi-label">Verwachte OTIF</div>
+                  <div class="kpi-value">${ev.estOtif}%</div>
+                  <div class="kpi-sub">Doel: ≥ 95%</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="row-between">
+                  <strong style="font-size:0.86rem;">Voortgang</strong>
+                  <span class="pill">${practiceMode ? 'Proefmodus' : `Fouten: ${errors}`}</span>
+                </div>
+                ${stepsHtml}
+              </div>
+
+              <div class="stack-xs" style="padding-top:4px;">
+                <button type="button" class="btn btn-primary" id="g2-check" ${hasSafety ? 'disabled title="Herstel eerst de veiligheidsblokkade"' : ''}>
+                  ${finished ? '✓ Rooster & begeleiding bevestigd' : (practiceMode ? '🧪 Proefcheck (telt niet mee)' : 'Controleer rooster & begeleiding')}
+                </button>
+                <button type="button" class="btn btn-sm" id="g2-retry">↻ Opnieuw (nieuwe variant)</button>
+              </div>
+              ${hasSafety ? '<div style="font-size:0.8rem;color:var(--status-danger);font-weight:700;">⛔ Bevestigen geblokkeerd tot elke veiligheids- of roosterfout is hersteld.</div>' : ''}
+            </div>
+          </aside>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-calc-shift]').forEach(btn => {
+        btn.onclick = () => confirmCalc(parseInt(btn.getAttribute('data-calc-shift'), 10));
+      });
+      container.querySelectorAll('[data-staff-token]').forEach(btn => {
+        const sid = btn.getAttribute('data-staff-token');
+        btn.onclick = () => { selectedStaffId = (selectedStaffId === sid) ? null : sid; FlevoCore.Sound.click(); render(); };
+        btn.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', sid); selectedStaffId = sid; });
+      });
+      container.querySelectorAll('[data-board-slot]').forEach(slotEl => {
+        const slotId = slotEl.getAttribute('data-board-slot');
+        const act = () => { if (selectedStaffId) placeStaffOnSlot(slotId, selectedStaffId); else if (assignments[slotId]) placeStaffOnSlot(slotId, ''); };
+        slotEl.addEventListener('dragover', e => e.preventDefault());
+        slotEl.addEventListener('drop', e => { e.preventDefault(); const sid = e.dataTransfer.getData('text/plain') || selectedStaffId; if (sid) placeStaffOnSlot(slotId, sid); });
+        slotEl.onclick = act;
+        slotEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } };
+      });
+      container.querySelectorAll('[data-coach-round]').forEach(btn => {
+        btn.onclick = () => handleCoaching(parseInt(btn.getAttribute('data-coach-round'), 10), btn.getAttribute('data-coach-opt'));
+      });
+      container.querySelectorAll('[data-tc-prio]').forEach(btn => {
+        btn.onclick = () => { taskCard.prio = btn.getAttribute('data-tc-prio'); finished = false; FlevoCore.Sound.click(); render(); };
+      });
+      container.querySelectorAll('[data-tc-check]').forEach(btn => {
+        btn.onclick = () => { taskCard.check = btn.getAttribute('data-tc-check'); finished = false; FlevoCore.Sound.click(); render(); };
+      });
+      const zoomBtn = container.querySelector('#g2-zoom');
+      if (zoomBtn) zoomBtn.onclick = () => { zoomed = !zoomed; FlevoCore.Sound.click(); render(); };
+      const pracBtn = container.querySelector('#g2-practice');
+      if (pracBtn) pracBtn.onclick = () => { practiceMode = !practiceMode; FlevoCore.Sound.click(); render(); };
+      const clearBtn = container.querySelector('#g2-clear');
+      if (clearBtn) clearBtn.onclick = () => { assignments = {}; selectedStaffId = null; finished = false; FlevoCore.Sound.click(); render(); };
+      const checkBtn = container.querySelector('#g2-check');
+      if (checkBtn) checkBtn.onclick = checkAll;
+      const retryBtn = container.querySelector('#g2-retry');
+      if (retryBtn) retryBtn.onclick = () => {
+        variantIndex = (variantIndex + 1) % VARIANTS.length;
+        calcShifts = null; calcConfirmed = false; assignments = {}; selectedStaffId = null;
+        coachingChoice = [null, null]; taskCard = { prio: '', check: '' }; initCoachingShuffle();
+        errors = 0; stepErrors = { calc: 0, rt: 0, ept: 0, coach: 0 }; finished = false;
+        lastFeedback = { kind: 'info', title: 'Nieuwe variant gestart', text: `${currentVariant().label}. Bereken eerst het benodigde aantal EPT-shifts.` };
+        FlevoCore.Sound.click(); render();
+      };
+    }
+
+    render();
+  }
+
+  global.mountGame2 = mountGame2;
+})(window);
+
+
+document.addEventListener('DOMContentLoaded', function () {
+  FlevoCore.applyEmbedMode();
+  FlevoCore.bindHeaderControls();
+  mountGame2(document.getElementById("app-root"), {});
+});
+  </script>
+</body>
+</html>
