@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Keuzemenu Piekplanning FlevoBike DC · MBO College Lelystad</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D84000'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='15' fill='%23FFFFFF'%3EFB%3C/text%3E%3C/svg%3E">
-  
-  
-  
   <style>
 :root {
   --brand-orange: #D84000;
@@ -1847,7 +1844,7 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
 })(window);
 
 
-/* Oefening 2 (v3.0): Zelf pickshifts berekenen, scherp budget, gokvrije coaching (B1-K4-W3) + vloeropdrachtkaartje */
+/* Oefening 2 (Ronde 3 · v3.1): Zichtbare FlevoBike-loods met bezetting van mens & materieel per tijdvak, herverdelen van ploeg/voertuig, achterstand, beschikbaarheid, dubbelboeken+herstel, rekenstap, scherp budget & coaching (B1-K4-W3) */
 (function (global) {
   'use strict';
 
@@ -1860,15 +1857,25 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
     { id: 'koen', name: 'Koen', role: 'Uitzend', rate: 36, rt: true, ept: true, ctrl: false, avail: ['ochtend', 'middag'], shirt: '#475569', skin: '#E2AC85' }
   ];
 
-  /* Alle 4 opties per ronde hebben gelijkwaardige lengte (~88-108 tekens) en realistische afleiders (anti-gokken). */
+  /* Alle 4 coachingopties per ronde hebben gelijkwaardige lengte (~96-105 tekens) en realistische afleiders (anti-gokken). */
   const VARIANTS = [
     {
       id: 'v1',
       label: 'Variant A · Daan alleen ochtend · scherp budget € 730',
       bikes: 220,
       budget: 730,
+      defaultViewShift: 'middag',
       staffOverride: {},
-      brief: 'Bereken eerst hoeveel 4-uurs EPT-shifts nodig zijn uit je loodsplan, plan het team scherp binnen € 730 en begeleid Sanne op de vloer inclusief taakkaart.',
+      initialAssignments: {
+        rt_o: 'daan',
+        rt_m: 'koen',
+        ept_o1: 'sanne',
+        ept_m1: 'bram',
+        ctrl_o: 'fatima',
+        ctrl_m: 'fatima'
+      },
+      startNotice: 'Startbezetting uit ochtendoverdracht geladen: er is een pick-achterstand op de vloer en dure uitzendkracht Koen (€ 36/u) staat op RT-01 in de middag. Bereken eerst het aantal EPT-shifts en herverdeel mens en materieel.',
+      brief: 'Bereken het aantal 4-uurs EPT-shifts uit het loodsplan, herverdeel de startbezetting in de fietsenloods (wegwerken achterstand & dure inhuur binnen € 730) en begeleid Sanne op de vloer.',
       coaching: {
         person: 'Sanne',
         role: 'leerling orderpicker',
@@ -1902,8 +1909,18 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       label: 'Variant B · Anouk middag ziek · budget € 765',
       bikes: 220,
       budget: 765,
+      defaultViewShift: 'middag',
       staffOverride: { anouk: ['ochtend'] },
-      brief: 'Anouk meldt zich ziek voor de middag. Bereken de benodigde EPT-shifts, vang het reachtruck-gat op binnen € 765 en begeleid Bram op de werkvloer.',
+      initialAssignments: {
+        rt_o: 'daan',
+        rt_m: 'anouk',
+        ept_o1: 'sanne',
+        ept_m1: 'bram',
+        ctrl_o: 'fatima',
+        ctrl_m: 'fatima'
+      },
+      startNotice: 'Ziekmelding: Anouk valt uit in de middag terwijl zij nog op RT-01 staat. Herstel het beschikbaarheidsconflict, werk de achterstand weg binnen € 765 en begeleid Bram.',
+      brief: 'Anouk meldt zich ziek voor de middag. Bereken de EPT-shifts, los het middagconflict op RT-01 en de pick-achterstand op binnen € 765 en begeleid Bram veilig op de vloer.',
       coaching: {
         person: 'Bram',
         role: 'EPT-orderpicker',
@@ -1937,8 +1954,19 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       label: 'Variant C · Extra piek (+45 fietsen) · budget € 835',
       bikes: 265,
       budget: 835,
+      defaultViewShift: 'middag',
       staffOverride: {},
-      brief: 'Door een extra dealerorder stijgt het volume naar 265 fietsen. Bereken zelf het extra benodigde EPT-shiftblok, blijf binnen € 835 en begeleid Sanne.',
+      initialAssignments: {
+        rt_o: 'anouk',
+        rt_m: 'daan',
+        ept_o1: 'sanne',
+        ept_o2: 'bram',
+        ept_m1: 'sanne',
+        ctrl_o: 'fatima',
+        ctrl_m: 'fatima'
+      },
+      startNotice: 'Extra dealerpiek (265 fietsen): Daan staat ten onrechte op RT-01 in de middag (alleen ochtend beschikbaar) én EPT-02 staat in de middag stil met achterstand. Ruil RT-01 om en beman EPT-02.',
+      brief: 'Door een extra dealerorder stijgt het volume naar 265 fietsen. Bereken de benodigde EPT-shifts, herverdeel Daan/Anouk en EPT-02 in de loods binnen € 835 en begeleid Sanne.',
       coaching: {
         person: 'Sanne',
         role: 'leerling orderpicker',
@@ -1969,48 +1997,51 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
     }
   ];
 
+  /* Planbord-slots netjes uitgelijnd onder de 3 zichtbare loods-zones (viewBox 740x392) */
   const SLOTS = [
-    { id: 'rt_o', station: 'rt', label: 'Ochtend', shift: 'ochtend', type: 'rt', hours: 4, x: 24, y: 120, w: 94, h: 52 },
-    { id: 'rt_m', station: 'rt', label: 'Middag', shift: 'middag', type: 'rt', hours: 4, x: 126, y: 120, w: 94, h: 52 },
-    { id: 'ept_o1', station: 'ept', label: 'Ochtend 1', shift: 'ochtend', type: 'ept', hours: 4, x: 256, y: 120, w: 100, h: 52 },
-    { id: 'ept_o2', station: 'ept', label: 'Ochtend 2', shift: 'ochtend', type: 'ept', hours: 4, x: 364, y: 120, w: 100, h: 52 },
-    { id: 'ept_m1', station: 'ept', label: 'Middag 1', shift: 'middag', type: 'ept', hours: 4, x: 256, y: 180, w: 100, h: 52 },
-    { id: 'ept_m2', station: 'ept', label: 'Middag 2', shift: 'middag', type: 'ept', hours: 4, x: 364, y: 180, w: 100, h: 52 },
-    { id: 'ctrl_o', station: 'ctrl', label: 'Ochtend', shift: 'ochtend', type: 'ctrl', hours: 4, x: 500, y: 120, w: 94, h: 52 },
-    { id: 'ctrl_m', station: 'ctrl', label: 'Middag', shift: 'middag', type: 'ctrl', hours: 4, x: 602, y: 120, w: 94, h: 52 }
+    { id: 'rt_o',   station: 'rt',   veh: 'RT-01',  label: 'Ochtend · RT-01',  short: 'Ochtend',   shift: 'ochtend', type: 'rt',   hours: 4, x: 24,  y: 258, w: 94,  h: 52, lx: 118, ly: 102 },
+    { id: 'rt_m',   station: 'rt',   veh: 'RT-01',  label: 'Middag · RT-01',   short: 'Middag',    shift: 'middag',  type: 'rt',   hours: 4, x: 126, y: 258, w: 94,  h: 52, lx: 118, ly: 102 },
+    { id: 'ept_o1', station: 'ept',  veh: 'EPT-01', label: 'Ochtend · EPT-01', short: 'Ocht · E1', shift: 'ochtend', type: 'ept',  hours: 4, x: 246, y: 258, w: 124, h: 52, lx: 306, ly: 96  },
+    { id: 'ept_o2', station: 'ept',  veh: 'EPT-02', label: 'Ochtend · EPT-02', short: 'Ocht · E2', shift: 'ochtend', type: 'ept',  hours: 4, x: 380, y: 258, w: 124, h: 52, lx: 444, ly: 96  },
+    { id: 'ept_m1', station: 'ept',  veh: 'EPT-01', label: 'Middag · EPT-01',  short: 'Mid · E1',  shift: 'middag',  type: 'ept',  hours: 4, x: 246, y: 320, w: 124, h: 52, lx: 306, ly: 96  },
+    { id: 'ept_m2', station: 'ept',  veh: 'EPT-02', label: 'Middag · EPT-02',  short: 'Mid · E2',  shift: 'middag',  type: 'ept',  hours: 4, x: 380, y: 320, w: 124, h: 52, lx: 444, ly: 96  },
+    { id: 'ctrl_o', station: 'ctrl', veh: 'Balie',  label: 'Ochtend · Balie',  short: 'Ochtend',   shift: 'ochtend', type: 'ctrl', hours: 4, x: 530, y: 258, w: 92,  h: 52, lx: 626, ly: 102 },
+    { id: 'ctrl_m', station: 'ctrl', veh: 'Balie',  label: 'Middag · Balie',   short: 'Middag',    shift: 'middag',  type: 'ctrl', hours: 4, x: 630, y: 258, w: 92,  h: 52, lx: 626, ly: 102 }
   ];
 
   const HELP_HTML = `
     <div class="row-between">
-      <strong>Hulp &amp; vaktaal · Oefening 2 (Rooster, Rekenen &amp; Begeleiding)</strong>
+      <strong>Hulp &amp; vaktaal · Oefening 2 (Live Loods, Rooster &amp; Begeleiding)</strong>
       <button type="button" class="btn btn-sm" data-close-help>Sluiten</button>
     </div>
     <div class="help-grid">
       <div class="help-item">
         <h4>Zelf pickshifts berekenen</h4>
         <p style="margin:4px 0 0;"><code>Pickuren = (aantal fietsen × picktijd in min) / 60</code>.<br>
-        Deel door <strong>4 uur</strong> per shift en rond altijd <strong>naar boven</strong> af naar hele shifts (bv. 11,4u → 3 shifts = 12u).</p>
+        Deel door <strong>4 uur</strong> per shift en rond <strong>naar boven</strong> af (bv. 11,4u → 3 shifts = 12u).</p>
       </div>
       <div class="help-item">
-        <h4>Scherp piekbudget &amp; bevoegdheid</h4>
-        <p style="margin:4px 0 0;">Zet alleen <code>RT ✓</code> op de reachtruck. Gebruik vaste krachten en leerling slim; huur alleen uitzendkracht Koen (€ 36/u) in wanneer vaste RT-capaciteit echt ontbreekt.</p>
+        <h4>Herverdelen &amp; dubbelboeken voorkomen</h4>
+        <p style="margin:4px 0 0;">Klik een bezet vak om een medewerker direct naar een ander tijdvak of voertuig te <strong>verplaatsen of om te ruilen</strong>, of wissel <code>EPT-02</code> tussen Ochtend en Middag. Plan niemand tweemaal in hetzelfde tijdvak en zet alleen <code>RT ✓</code> op de reachtruck.</p>
       </div>
       <div class="help-item">
         <h4>Begeleiden &amp; Taakkaart (B1-K4-W3, p. 16)</h4>
-        <p style="margin:4px 0 0;">Combineer een veilige, motiverende aanpak met een concrete <strong>1e prioriteit</strong> (vroegste cut-off) en een <strong>opvolgcheck</strong> over 30 minuten.</p>
+        <p style="margin:4px 0 0;">Kies een veilige, motiverende aanpak én stel op het vloeropdrachtkaartje de <strong>1e prioriteit</strong> (vroegste cut-off) en een <strong>opvolgcheck</strong> over 30 minuten in.</p>
       </div>
     </div>`;
 
   function mountGame2(container, options) {
     const opts = options || {};
     let variantIndex = opts.initialVariant || 0;
-    let calcShifts = null; // student's own calculated 4h EPT shift count (2, 3, or 4)
+    let viewShift = VARIANTS[variantIndex % VARIANTS.length].defaultViewShift || 'ochtend';
+    let calcShifts = null;
     let calcConfirmed = false;
-    let assignments = {};
+    let assignments = Object.assign({}, VARIANTS[variantIndex % VARIANTS.length].initialAssignments);
     let selectedStaffId = null;
+    let selectedMoveSlot = null; // directe herverdeling: verplaats/ruil vanuit een bezet vak!
     let coachingChoice = [null, null];
     let coachingShuffled = [];
-    let taskCard = { prio: '', check: '' }; // vloeropdrachtkaartje!
+    let taskCard = { prio: '', check: '' };
     let practiceMode = false;
     let zoomed = false;
     let errors = 0;
@@ -2018,8 +2049,8 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
     let finished = false;
     let lastFeedback = {
       kind: 'info',
-      title: 'Stap 1: Bereken eerst de benodigde EPT-shifts uit het loodsplan',
-      text: 'Gebruik het aantal fietsen en de picktijd (min/fiets) uit je loodsplan om het aantal 4-uurs EPT-shifts te bepalen. Plan daarna het team binnen budget.'
+      title: 'Stap 1: Bereken EPT-shifts & inspecteer de live fietsenloods',
+      text: VARIANTS[variantIndex % VARIANTS.length].startNotice
     };
 
     FlevoCore.setHelpContent(HELP_HTML);
@@ -2052,7 +2083,6 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
 
       const requiredPickHours = Math.min(16, +((v.bikes * layout.avgPickMin) / 60).toFixed(1));
       const requiredShifts = Math.min(4, Math.ceil(requiredPickHours / 4));
-      // If suboptimal Game 1 layout forces an extra 4h shift beyond baseline, note budget pressure transparently
       const baseShifts = Math.ceil((v.bikes * 3.1) / 60 / 4);
       const effectiveBudget = v.budget + (requiredShifts > baseShifts ? 105 : 0);
 
@@ -2060,8 +2090,32 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       const safetyIssues = [];
       const planIssues = [];
       const badSlots = {};
-      const usedPerShift = { ochtend: {}, middag: {} };
+      const slotUsageByStaffShift = { ochtend: {}, middag: {} };
+      const doubleBookedInShift = { ochtend: [], middag: [] }; // [{ person, slots: [slot1, slot2] }]
+      const shiftConflicts = { ochtend: 0, middag: 0 };
 
+      // 1e pass: inventariseer dubbelboekingen per tijdvak zodat BEIDE betrokken vakken rood oplichten
+      SLOTS.forEach(slot => {
+        const sid = assignments[slot.id];
+        if (!sid || !staffMap[sid]) return;
+        if (!slotUsageByStaffShift[slot.shift][sid]) slotUsageByStaffShift[slot.shift][sid] = [];
+        slotUsageByStaffShift[slot.shift][sid].push(slot);
+      });
+
+      ['ochtend', 'middag'].forEach(sh => {
+        Object.keys(slotUsageByStaffShift[sh]).forEach(sid => {
+          const list = slotUsageByStaffShift[sh][sid];
+          if (list.length > 1) {
+            const p = staffMap[sid];
+            doubleBookedInShift[sh].push({ person: p, slots: list });
+            safetyIssues.push(`Dubbele boeking (${sh}): ${p.name} staat tegelijk op ${list.map(s => s.veh).join(' en ')}.`);
+            shiftConflicts[sh]++;
+            list.forEach(s => { badSlots[s.id] = '⚡ Dubbel!'; });
+          }
+        });
+      });
+
+      // 2e pass: bevoegdheid, beschikbaarheid, kosten & valide uren
       SLOTS.forEach(slot => {
         const sid = assignments[slot.id];
         if (!sid) return;
@@ -2069,33 +2123,65 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
         if (!p) return;
         totalCost += p.rate * slot.hours;
 
+        const isDoubled = badSlots[slot.id] === '⚡ Dubbel!';
         if (!p.avail.includes(slot.shift)) {
           safetyIssues.push(`${p.name} is niet beschikbaar in de ${slot.shift}.`);
-          badSlots[slot.id] = 'Niet besch.';
+          badSlots[slot.id] = '⛔ Niet besch.';
+          shiftConflicts[slot.shift]++;
         }
-        if (usedPerShift[slot.shift][sid]) {
-          safetyIssues.push(`Dubbele inplanning: ${p.name} staat tweemaal in de ${slot.shift}.`);
-          badSlots[slot.id] = 'Dubbel!';
-        }
-        usedPerShift[slot.shift][sid] = true;
 
         if (slot.type === 'rt') {
-          if (!p.rt) { safetyIssues.push(`Veiligheidsblokkade: ${p.name} heeft geen RT-certificaat.`); badSlots[slot.id] = '⛔ Geen RT'; }
-          else plannedRtHours += slot.hours;
+          if (!p.rt) {
+            safetyIssues.push(`Veiligheidsblokkade: ${p.name} heeft geen RT-certificaat.`);
+            badSlots[slot.id] = '⛔ Geen RT';
+            shiftConflicts[slot.shift]++;
+          } else if (!badSlots[slot.id]) {
+            plannedRtHours += slot.hours;
+          }
         } else if (slot.type === 'ept') {
-          plannedPickHours += slot.hours;
+          if (!badSlots[slot.id]) plannedPickHours += slot.hours;
         } else if (slot.type === 'ctrl') {
-          if (!p.ctrl) { planIssues.push(`${p.name} is niet bevoegd voor zelfstandige laadcontrole.`); badSlots[slot.id] = 'Geen Ctrl'; }
-          else plannedCtrlHours += slot.hours;
+          if (!p.ctrl) {
+            planIssues.push(`${p.name} is niet bevoegd voor zelfstandige laadcontrole.`);
+            badSlots[slot.id] = 'Geen Ctrl';
+            shiftConflicts[slot.shift]++;
+          } else if (!badSlots[slot.id]) {
+            plannedCtrlHours += slot.hours;
+          }
+        }
+        if (isDoubled && badSlots[slot.id] !== '⚡ Dubbel!') {
+          // Bewaar ernst als er zowel dubbel als ander conflict is
+          badSlots[slot.id] = '⚡ Dubbel!';
         }
       });
 
+      // Bereken zichtbare fietsen-achterstand in de loods (rechtstreeks gekoppeld aan Oefening 1 picktijd!)
+      const pickCapacityBikes = Math.floor((plannedPickHours * 60) / layout.avgPickMin);
+      const backlogBikes = Math.max(0, v.bikes - pickCapacityBikes);
+      const backlogHours = Math.max(0, +(requiredPickHours - plannedPickHours).toFixed(1));
+
+      // Per-tijdvak bezetting voor de live loodsweergave
+      const shiftSummary = {};
+      ['ochtend', 'middag'].forEach(sh => {
+        const rtSl = SLOTS.find(s => s.shift === sh && s.type === 'rt');
+        const eptSls = SLOTS.filter(s => s.shift === sh && s.type === 'ept');
+        const ctrlSl = SLOTS.find(s => s.shift === sh && s.type === 'ctrl');
+        const rtActive = !!(assignments[rtSl.id] && !badSlots[rtSl.id]);
+        const eptActive = eptSls.filter(s => assignments[s.id] && !badSlots[s.id]).length;
+        const ctrlActive = !!(assignments[ctrlSl.id] && !badSlots[ctrlSl.id]);
+        shiftSummary[sh] = {
+          rtActive, eptActive, ctrlActive,
+          conflicts: shiftConflicts[sh],
+          missingCore: (!rtActive || !ctrlActive || eptActive === 0)
+        };
+      });
+
       const calcOk = calcConfirmed && calcShifts === requiredShifts;
-      if (!calcOk) planIssues.push(`Bereken en bevestig eerst het benodigde aantal 4-uurs EPT-shifts uit het loodsplan.`);
-      if (plannedRtHours < 8) planIssues.push(`Reachtruck: ${plannedRtHours}/8 uur gedekt.`);
-      if (plannedPickHours < requiredPickHours) planIssues.push(`EPT-pickuren tekort: ${plannedPickHours}u gepland (${requiredShifts} shifts van 4u nodig).`);
-      if (plannedCtrlHours < 8) planIssues.push(`Verzendklaar/laadcontrole: ${plannedCtrlHours}/8 uur gedekt.`);
-      if (totalCost > effectiveBudget) planIssues.push(`Piekbudget overschreden: € ${totalCost} (max € ${effectiveBudget}). Kies goedkopere vaste inzet waar mogelijk.`);
+      if (!calcOk) planIssues.push('Bereken en bevestig eerst het benodigde aantal 4-uurs EPT-shifts uit het loodsplan.');
+      if (plannedRtHours < 8) planIssues.push(`Reachtruck: ${plannedRtHours}/8 uur geldig gedekt.`);
+      if (plannedPickHours < requiredPickHours) planIssues.push(`EPT-pickuren tekort: ${plannedPickHours}u geldig gepland (${requiredShifts} shifts van 4u nodig; achterstand ${backlogBikes} fietsen).`);
+      if (plannedCtrlHours < 8) planIssues.push(`Verzendklaar/laadcontrole: ${plannedCtrlHours}/8 uur geldig gedekt.`);
+      if (totalCost > effectiveBudget) planIssues.push(`Piekbudget overschreden: € ${totalCost} (max € ${effectiveBudget}). Vervang dure inhuur waar vaste inzet kan.`);
 
       let coachingOk = true, coachingDoneCount = 0;
       coachingChoice.forEach((cid, idx) => {
@@ -2112,11 +2198,13 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       if (!taskCardOk) planIssues.push(`Stel op het vloeropdrachtkaartje voor ${v.coaching.person} de juiste prioriteit en opvolgcheck in.`);
 
       const pickRatio = Math.min(1, plannedPickHours / Math.max(1, requiredPickHours));
-      const estOtif = Math.min(99, Math.round(62 + pickRatio * 24 + (plannedRtHours >= 8 ? 6 : 0) + (plannedCtrlHours >= 8 ? 5 : 0) + (coachingOk && taskCardOk ? 2 : -4)));
+      const conflictPenalty = safetyIssues.length > 0 ? 12 : 0;
+      const estOtif = Math.max(45, Math.min(99, Math.round(62 + pickRatio * 24 + (plannedRtHours >= 8 ? 6 : 0) + (plannedCtrlHours >= 8 ? 5 : 0) + (coachingOk && taskCardOk ? 2 : -4) - conflictPenalty)));
 
       return {
         layout, staff, staffMap, requiredPickHours, requiredShifts, effectiveBudget,
         plannedPickHours, plannedRtHours, plannedCtrlHours, totalCost,
+        backlogBikes, backlogHours, slotUsageByStaffShift, doubleBookedInShift, shiftSummary,
         safetyIssues, planIssues, badSlots, calcOk, coachingOk, coachingDoneCount, taskCardOk, estOtif
       };
     }
@@ -2130,7 +2218,7 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
         lastFeedback = {
           kind: 'ok',
           title: `Juiste capaciteitsberekening: ${shiftChoice} EPT-shifts (${shiftChoice * 4} uur)`,
-          text: `${currentVariant().bikes} fietsen × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} min / 60 = ${ev.requiredPickHours.toFixed(1).replace('.', ',')} pickuren → je hebt ${shiftChoice} blokken van 4 uur nodig.`
+          text: `${currentVariant().bikes} fietsen × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} min / 60 = ${ev.requiredPickHours.toFixed(1).replace('.', ',')} pickuren → je hebt ${shiftChoice} blokken van 4 uur nodig om de achterstand naar 0 fietsen te brengen.`
         };
       } else {
         calcConfirmed = false;
@@ -2139,36 +2227,166 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
         lastFeedback = {
           kind: 'warn',
           title: `${shiftChoice} shifts (${shiftChoice * 4}u) klopt niet met het loodsplan`,
-          text: shiftChoice < ev.requiredShifts ? 'Te weinig pickuren: de uitgaande orders halen de cut-off niet.' : 'Onnodig veel shifts: dit drukt op het scherpe piekbudget.',
+          text: shiftChoice < ev.requiredShifts ? 'Te weinig pickuren: er blijft een fietsenachterstand staan en orders missen de cut-off.' : 'Onnodig veel shifts: dit jaagt de loonkosten boven het scherpe piekbudget.',
           hint: `Reken zelf uit: (${currentVariant().bikes} × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')}) / 60 en deel het aantal uren door 4 (naar boven afronden).`
         };
       }
       render();
     }
 
+    function giveFeedbackAfterChange(titleFallback, slot) {
+      const ev = evaluate();
+      const sid = slot ? assignments[slot.id] : null;
+      const person = sid ? ev.staffMap[sid] : null;
+
+      if (slot && person && slot.type === 'rt' && !person.rt) {
+        addError('rt'); FlevoCore.Sound.danger();
+        lastFeedback = {
+          kind: 'danger',
+          title: `Veiligheidsblokkade: ${person.name} heeft geen RT-certificaat`,
+          text: 'Alleen gecertificeerde medewerkers (RT ✓) mogen op RT-01 rijden. Herverdeel of vervang deze post om het rode alarm op te heffen.',
+          hint: 'Kijk naar het groene label "RT ✓" op de medewerkerkaarten (Anouk, Daan of Koen).'
+        };
+      } else if (slot && ev.badSlots[slot.id] === '⚡ Dubbel!') {
+        addError(slot.type === 'rt' ? 'rt' : 'ept'); FlevoCore.Sound.danger();
+        lastFeedback = {
+          kind: 'danger',
+          title: `Dubbelboeking in de ${slot.shift}: ${person.name}`,
+          text: `${person.name} staat nu op twee posten tegelijk in de ${slot.shift} (zie de rode conflictlijn in de loods). Klik één van beide vakken om ${person.name} te verplaatsen of vrij te maken.`,
+          hint: 'Elke medewerker kan per tijdvak (Ochtend of Middag) maar één voertuig of balie bemannen.'
+        };
+      } else if (slot && ev.badSlots[slot.id]) {
+        addError(slot.type === 'rt' ? 'rt' : 'ept'); FlevoCore.Sound.danger();
+        lastFeedback = {
+          kind: 'danger',
+          title: `Roosterconflict op ${slot.label}`,
+          text: ev.safetyIssues[0] || ev.planIssues[0],
+          hint: 'Controleer per medewerker of die in Ochtend/Middag beschikbaar is en de vereiste bevoegdheid (RT ✓ / Ctrl ✓) heeft.'
+        };
+      } else if (ev.totalCost > ev.effectiveBudget) {
+        addError('ept'); FlevoCore.Sound.warn();
+        lastFeedback = {
+          kind: 'warn',
+          title: `Piekbudget overschreden (€ ${ev.totalCost} > € ${ev.effectiveBudget})`,
+          text: `Achterstand: ${ev.backlogBikes} fietsen, maar je kosten liggen € ${ev.totalCost - ev.effectiveBudget} boven budget. Vervang dure uitzendkracht Koen (€ 36/u) door vaste inzet waar mogelijk.`
+        };
+      } else if (ev.safetyIssues.length === 0 && titleFallback) {
+        FlevoCore.Sound.ok();
+        lastFeedback = {
+          kind: ev.backlogBikes === 0 ? 'ok' : 'info',
+          title: titleFallback,
+          text: `Achterstand in loods: ${ev.backlogBikes} fietsen · Kosten: € ${ev.totalCost} / € ${ev.effectiveBudget} · Geen roosterconflicten.`
+        };
+      } else {
+        FlevoCore.Sound.click();
+        lastFeedback = {
+          kind: 'info',
+          title: titleFallback || 'Bezetting bijgewerkt',
+          text: `Achterstand: ${ev.backlogBikes} fietsen · Kosten: € ${ev.totalCost} / € ${ev.effectiveBudget}${ev.safetyIssues.length ? ` · Let op: ${ev.safetyIssues[0]}` : '.'}`
+        };
+      }
+    }
+
     function placeStaffOnSlot(slotId, staffId) {
       const slot = SLOTS.find(s => s.id === slotId);
-      const person = getStaffList().find(p => p.id === staffId);
+      if (!slot) return;
+      viewShift = slot.shift; // Loods springt direct mee naar het gewijzigde tijdvak!
+      const prevId = assignments[slotId];
       if (!staffId) delete assignments[slotId];
       else assignments[slotId] = staffId;
       selectedStaffId = null;
+      selectedMoveSlot = null;
       finished = false;
 
-      const ev = evaluate();
-      if (person && slot && slot.type === 'rt' && !person.rt) {
-        addError('rt'); FlevoCore.Sound.danger();
-        lastFeedback = { kind: 'danger', title: `Veiligheidsblokkade: ${person.name} heeft geen RT-certificaat`, text: 'Alleen gecertificeerde medewerkers (RT ✓) mogen op de reachtruck rijden. Klik het vak om te herstellen.', hint: 'Kijk naar de badge "RT ✓" op de magneetkaarten.' };
-      } else if (ev.badSlots[slotId]) {
-        addError(slot.type === 'rt' ? 'rt' : 'ept'); FlevoCore.Sound.danger();
-        lastFeedback = { kind: 'danger', title: `Roosterconflict op ${slot.label}`, text: ev.safetyIssues[0] || ev.planIssues[0], hint: 'Controleer beschikbaarheid en plan niemand dubbel in hetzelfde dagdeel.' };
-      } else if (ev.totalCost > ev.effectiveBudget) {
-        addError('ept'); FlevoCore.Sound.warn();
-        lastFeedback = { kind: 'warn', title: `Budget overschreden (€ ${ev.totalCost} > € ${ev.effectiveBudget})`, text: 'Met deze combinatie ga je over het piekbudget. Gebruik dure inhuur (€ 36/u) alleen als het echt niet anders kan.' };
-      } else if (person) {
-        FlevoCore.Sound.click();
-        lastFeedback = { kind: 'info', title: `${person.name} ingepland op ${slot.type.toUpperCase()} (${slot.label})`, text: `Kosten: € ${ev.totalCost} / € ${ev.effectiveBudget} · EPT: ${ev.plannedPickHours}u.` };
-      }
+      const person = getStaffList().find(p => p.id === staffId);
+      const prevPerson = getStaffList().find(p => p.id === prevId);
+      const msg = person
+        ? `${person.name} ingepland op ${slot.veh} (${slot.shift})`
+        : (prevPerson ? `${prevPerson.name} vrijgemaakt van ${slot.veh} (${slot.shift})` : `${slot.label} leeggemaakt`);
+      giveFeedbackAfterChange(msg, slot);
       render();
+    }
+
+    function redistributeBetweenSlots(fromSlotId, toSlotId) {
+      if (fromSlotId === toSlotId) {
+        // Nogmaals op hetzelfde geselecteerde vak klikken maakt de post vrij
+        placeStaffOnSlot(fromSlotId, '');
+        return;
+      }
+      const fromSlot = SLOTS.find(s => s.id === fromSlotId);
+      const toSlot = SLOTS.find(s => s.id === toSlotId);
+      if (!fromSlot || !toSlot) return;
+
+      const movingId = assignments[fromSlotId];
+      const targetId = assignments[toSlotId];
+      if (!movingId) { selectedMoveSlot = null; render(); return; }
+
+      viewShift = toSlot.shift;
+      assignments[toSlotId] = movingId;
+      if (targetId) assignments[fromSlotId] = targetId;
+      else delete assignments[fromSlotId];
+
+      selectedMoveSlot = null;
+      selectedStaffId = null;
+      finished = false;
+
+      const staffList = getStaffList();
+      const p1 = staffList.find(p => p.id === movingId);
+      const p2 = staffList.find(p => p.id === targetId);
+      const msg = p2
+        ? `Ploeg geruild: ${p1.name} → ${toSlot.veh} (${toSlot.shift}) en ${p2.name} → ${fromSlot.veh} (${fromSlot.shift})`
+        : `Ploeg herverdeeld: ${p1.name} verplaatst van ${fromSlot.label} naar ${toSlot.label}`;
+      giveFeedbackAfterChange(msg, toSlot);
+      render();
+    }
+
+    function swapEpt2VehicleAcrossShifts() {
+      const o2 = assignments.ept_o2 || '';
+      const m2 = assignments.ept_m2 || '';
+      if (!o2 && !m2) {
+        FlevoCore.Sound.warn();
+        lastFeedback = { kind: 'info', title: 'EPT-02 is in beide tijdvakken nog vrij', text: 'Plan eerst een orderpicker op EPT-02 (Ochtend of Middag) om het voertuig tussen de dagdelen te kunnen herverdelen.' };
+        render(); return;
+      }
+      if (o2) assignments.ept_m2 = o2; else delete assignments.ept_m2;
+      if (m2) assignments.ept_o2 = m2; else delete assignments.ept_o2;
+      viewShift = o2 ? 'middag' : 'ochtend';
+      selectedMoveSlot = null;
+      selectedStaffId = null;
+      finished = false;
+      const targetSlot = SLOTS.find(s => s.id === (o2 ? 'ept_m2' : 'ept_o2'));
+      giveFeedbackAfterChange(`Voertuig EPT-02 herverdeeld tussen Ochtend en Middag`, targetSlot);
+      render();
+    }
+
+    function handleSlotInteraction(slotId) {
+      const slot = SLOTS.find(s => s.id === slotId);
+      if (!slot) return;
+      if (selectedStaffId) {
+        placeStaffOnSlot(slotId, selectedStaffId);
+      } else if (selectedMoveSlot) {
+        redistributeBetweenSlots(selectedMoveSlot, slotId);
+      } else if (assignments[slotId]) {
+        selectedMoveSlot = slotId;
+        viewShift = slot.shift;
+        FlevoCore.Sound.click();
+        const p = getStaffList().find(x => x.id === assignments[slotId]);
+        lastFeedback = {
+          kind: 'info',
+          title: `Herverdelen geselecteerd: ${p ? p.name : ''} op ${slot.label}`,
+          text: 'Klik nu een ander tijdvak of voertuig op het bord/in de loods om te verplaatsen of te ruilen — of klik dit vak nogmaals (of "Post vrijmaken") om te verwijderen.'
+        };
+        render();
+      } else {
+        viewShift = slot.shift;
+        FlevoCore.Sound.click();
+        lastFeedback = {
+          kind: 'info',
+          title: `${slot.label} is nog vrij`,
+          text: 'Klik eerst een medewerkerkaart onder het bord of een reeds bezet vak om iemand op deze post in te delen.'
+        };
+        render();
+      }
     }
 
     function handleCoaching(roundIdx, optId) {
@@ -2187,17 +2405,17 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       const v = currentVariant();
       if (ev.safetyIssues.length > 0) {
         addError('rt'); FlevoCore.Sound.danger();
-        lastFeedback = { kind: 'danger', title: 'Bevestigen geblokkeerd door veiligheids- of roosterfout', text: ev.safetyIssues[0] };
+        lastFeedback = { kind: 'danger', title: 'Bevestigen geblokkeerd door veiligheids- of roosterconflict', text: ev.safetyIssues[0] };
         render(); return;
       }
       if (ev.planIssues.length > 0) {
         addError('ept'); FlevoCore.Sound.warn();
-        lastFeedback = { kind: 'warn', title: practiceMode ? 'Proefcheck: nog aandachtspunten (telt niet mee)' : 'Berekening, rooster of vloerbegeleiding nog niet rond', text: ev.planIssues.join(' ') };
+        lastFeedback = { kind: 'warn', title: practiceMode ? 'Proefcheck: nog aandachtspunten (telt niet mee)' : 'Loodsbezetting, berekening of vloerbegeleiding nog niet rond', text: ev.planIssues.join(' ') };
         render(); return;
       }
       if (practiceMode) {
         FlevoCore.Sound.ok();
-        lastFeedback = { kind: 'ok', title: 'Proefcheck geslaagd! (telt niet mee)', text: `Rooster (€ ${ev.totalCost}), berekening en coaching kloppen. Zet Proefpoging uit om definitief te bevestigen.` };
+        lastFeedback = { kind: 'ok', title: 'Proefcheck geslaagd! (telt niet mee)', text: `Loodsbezetting (€ ${ev.totalCost}, 0 fietsen achterstand), berekening en coaching kloppen. Zet Proefpoging uit om definitief te bevestigen.` };
         render(); return;
       }
       finished = true;
@@ -2205,75 +2423,241 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       FlevoCore.markCompleted('game2', { errors, variant: v.id });
       lastFeedback = {
         kind: 'ok',
-        title: 'Ploegenrooster, berekening & vloerbegeleiding goedgekeurd!',
-        text: `${ev.requiredShifts} EPT-shifts berekend en scherp ingepland voor € ${ev.totalCost} (binnen € ${ev.effectiveBudget}), OTIF-basis ${ev.estOtif}% en duidelijke taakkaart voor ${v.coaching.person}.`
+        title: 'Loodsbezetting, ploegenrooster & vloerbegeleiding goedgekeurd!',
+        text: `${ev.requiredShifts} EPT-shifts berekend, 0 fietsen achterstand, geen conflicten, kosten € ${ev.totalCost} (binnen € ${ev.effectiveBudget}), OTIF-basis ${ev.estOtif}% en duidelijke taakkaart voor ${v.coaching.person}.`
       };
       render();
     }
 
-    function renderPlanboardSvg(ev) {
-      const rtOk = ev.plannedRtHours >= 8;
-      const eptOk = ev.plannedPickHours >= ev.requiredPickHours;
-      const ctrlOk = ev.plannedCtrlHours >= 8;
-      const eptHeader = ev.calcOk ? `${ev.plannedPickHours}/${ev.requiredShifts * 4}u (${ev.requiredShifts} shifts)` : `${ev.plannedPickHours}u (bereken eerst)`;
+    function renderWarehouseAndBoardSvg(ev) {
+      const sh = viewShift;
+      const shLabel = sh === 'ochtend' ? 'OCHTEND (08:00–12:00)' : 'MIDDAG (12:30–16:30)';
+      const rtSlot = SLOTS.find(s => s.shift === sh && s.type === 'rt');
+      const ept1Slot = SLOTS.find(s => s.shift === sh && s.id.endsWith('1'));
+      const ept2Slot = SLOTS.find(s => s.shift === sh && s.id.endsWith('2'));
+      const ctrlSlot = SLOTS.find(s => s.shift === sh && s.type === 'ctrl');
 
+      const rtP = assignments[rtSlot.id] ? ev.staffMap[assignments[rtSlot.id]] : null;
+      const e1P = assignments[ept1Slot.id] ? ev.staffMap[assignments[ept1Slot.id]] : null;
+      const e2P = assignments[ept2Slot.id] ? ev.staffMap[assignments[ept2Slot.id]] : null;
+      const crP = assignments[ctrlSlot.id] ? ev.staffMap[assignments[ctrlSlot.id]] : null;
+
+      const rtBad = ev.badSlots[rtSlot.id];
+      const e1Bad = ev.badSlots[ept1Slot.id];
+      const e2Bad = ev.badSlots[ept2Slot.id];
+      const crBad = ev.badSlots[ctrlSlot.id];
+
+      const shSum = ev.shiftSummary[sh];
+      const rtOkDay = ev.plannedRtHours >= 8;
+      const eptOkDay = ev.plannedPickHours >= ev.requiredPickHours;
+      const ctrlOkDay = ev.plannedCtrlHours >= 8;
+      const eptHeader = ev.calcOk ? `${ev.plannedPickHours}/${ev.requiredShifts * 4}u (${ev.requiredShifts} shifts)` : `${ev.plannedPickHours}u (reken eerst)`;
+
+      // Visuele achterstand-kratten in de loods (0 tot 6 kratten proportioneel aan backlogBikes)
+      const crateCount = ev.backlogBikes <= 0 ? 0 : Math.min(6, Math.max(1, Math.ceil(ev.backlogBikes / 18)));
+      let backlogCratesSvg = '';
+      for (let i = 0; i < crateCount; i++) {
+        const cx = 248 + i * 22;
+        backlogCratesSvg += `<rect x="${cx}" y="160" width="18" height="17" rx="2" fill="url(#g2-box)" stroke="#9A3412" stroke-width="1.2"/>
+          <line x1="${cx + 3}" y1="166" x2="${cx + 15}" y2="166" stroke="#7C2D12" stroke-width="1"/>`;
+      }
+
+      // Helper om een interactief voertuig- / werkstationvak in de zichtbare loods te tekenen
+      function loodsBadge(slot, person, bad, x, y, w) {
+        const isMoveSrc = selectedMoveSlot === slot.id;
+        const fill = bad ? '#FEE2E2' : (isMoveSrc ? '#FFF7ED' : (person ? '#DCFCE7' : '#F1F5F9'));
+        const stroke = bad ? '#DC2626' : (isMoveSrc ? '#D84000' : (person ? '#16A34A' : '#94A3B8'));
+        const txtCol = bad ? '#991B1B' : (person ? '#166534' : '#475569');
+        const label = bad ? `${person ? person.name + ' · ' : ''}${bad}` : (person ? `${person.name} (${slot.veh})` : `${slot.veh} · vrij`);
+        return `<rect x="${x}" y="${y}" width="${w}" height="17" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${(bad || isMoveSrc) ? 1.6 : 1}"/>
+          <text x="${x + w / 2}" y="${y + 11.8}" text-anchor="middle" font-size="8.2" font-weight="800" fill="${txtCol}">${FlevoCore.escapeHtml(label)}</text>`;
+      }
+
+      // Dubbelboekings-conflictlijnen in de zichtbare loods
+      const doubleLinesSvg = (ev.doubleBookedInShift[sh] || []).map(db => {
+        const sA = db.slots[0], sB = db.slots[1];
+        const midX = Math.round((sA.lx + sB.lx) / 2);
+        const midY = 60;
+        return `<g>
+          <path d="M ${sA.lx} ${sA.ly - 14} Q ${midX} ${midY - 12} ${sB.lx} ${sB.ly - 14}" fill="none" stroke="#DC2626" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle cx="${sA.lx}" cy="${sA.ly - 14}" r="4.5" fill="#DC2626"/>
+          <circle cx="${sB.lx}" cy="${sB.ly - 14}" r="4.5" fill="#DC2626"/>
+          <rect x="${midX - 90}" y="${midY - 11}" width="180" height="20" rx="10" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="${midX}" y="${midY + 2.2}" text-anchor="middle" font-size="8.4" font-weight="800" fill="#FFFFFF">⚡ DUBBELGEBOEKT: ${FlevoCore.escapeHtml(db.person.name.toUpperCase())}</text>
+        </g>`;
+      }).join('');
+
+      // Planbord-slots (beide tijdvakken tegelijk zichtbaar & direct klikbaar/versleepbaar)
       const slotsSvg = SLOTS.map(sl => {
         const sid = assignments[sl.id];
         const p = sid ? ev.staffMap[sid] : null;
         const bad = ev.badSlots[sl.id];
-        const fill = bad ? '#FEE2E2' : (p ? '#ECFDF5' : '#FFFFFF');
-        const stroke = bad ? '#DC2626' : (selectedStaffId ? '#D84000' : (p ? '#16A34A' : '#94A3B8'));
-        return `<g class="svg-hit" role="button" tabindex="0" data-board-slot="${sl.id}" aria-label="${sl.type.toUpperCase()} ${sl.label}: ${p ? p.name : 'leeg'}">
-          <rect x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${(bad || selectedStaffId || p) ? 2.2 : 1.3}" ${!p ? 'stroke-dasharray="5 3"' : ''}/>
-          <text x="${sl.x + sl.w / 2}" y="${sl.y + 14}" text-anchor="middle" font-size="8.2" font-weight="700" fill="#475569">${sl.label}</text>
-          ${p ? `${FlevoCore.avatarSvg(sl.x + 20, sl.y + 34, p.shirt, p.skin, !bad)}<text x="${sl.x + 38}" y="${sl.y + 32}" font-size="9.8" font-weight="800" fill="${bad ? '#991B1B' : '#166534'}">${p.name}</text><text x="${sl.x + 38}" y="${sl.y + 44}" font-size="8" font-weight="600" fill="${bad ? '#DC2626' : '#475569'}">${bad || `€${p.rate * 4} · 4u`}</text>`
-            : `<text x="${sl.x + sl.w / 2}" y="${sl.y + 34}" text-anchor="middle" font-size="11" font-weight="700" fill="${selectedStaffId ? '#D84000' : '#94A3B8'}">${selectedStaffId ? '+ Plaats' : '+'}</text>`}
+        const badShort = bad === '⛔ Niet besch.' ? '⛔ Niet b.' : bad;
+        const isMoveSrc = selectedMoveSlot === sl.id;
+        const isViewing = sl.shift === sh;
+        const fill = bad ? '#FEE2E2' : (isMoveSrc ? '#FFF7ED' : (p ? '#ECFDF5' : (isViewing ? '#FFFFFF' : '#F8FAFC')));
+        const stroke = bad ? '#DC2626' : (isMoveSrc ? '#D84000' : ((selectedStaffId || selectedMoveSlot) ? '#D84000' : (p ? '#16A34A' : (isViewing ? '#64748B' : '#CBD5E1'))));
+        const sw = (bad || isMoveSrc || selectedStaffId || selectedMoveSlot) ? 2.2 : (isViewing ? 1.8 : 1.2);
+        const shiftTagFill = sl.shift === 'ochtend' ? '#DBEAFE' : '#FEF3C7';
+        const shiftTagCol = sl.shift === 'ochtend' ? '#1E40AF' : '#92400E';
+        return `<g class="svg-hit" role="button" tabindex="0" data-board-slot="${sl.id}" aria-label="${sl.label}: ${p ? p.name + (bad ? ' (' + bad + ')' : '') : 'leeg'}">
+          <rect x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${!p && !isMoveSrc ? 'stroke-dasharray="5 3"' : ''}/>
+          <rect x="${sl.x + 5}" y="${sl.y + 4}" width="${sl.w - 10}" height="13" rx="3" fill="${shiftTagFill}"/>
+          <text x="${sl.x + sl.w / 2}" y="${sl.y + 13.2}" text-anchor="middle" font-size="7.6" font-weight="800" fill="${shiftTagCol}">${sl.short}${isMoveSrc ? ' ⇄' : ''}</text>
+          ${p ? `${FlevoCore.avatarSvg(sl.x + 19, sl.y + 35, p.shirt, p.skin, !bad)}
+            <text x="${sl.x + 36}" y="${sl.y + 32}" font-size="9.4" font-weight="800" fill="${bad ? '#991B1B' : '#166534'}">${p.name}</text>
+            <text x="${sl.x + 36}" y="${sl.y + 44}" font-size="7.6" font-weight="700" fill="${bad ? '#DC2626' : '#475569'}">${badShort || `€${p.rate * 4} · 4u`}</text>`
+            : `<text x="${sl.x + sl.w / 2}" y="${sl.y + 37}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${(selectedStaffId || selectedMoveSlot) ? '#D84000' : '#94A3B8'}">${selectedMoveSlot ? '→ Herverdeel' : (selectedStaffId ? '+ Plaats' : '+ Vrij')}</text>`}
         </g>`;
       }).join('');
 
-      return `<svg viewBox="0 0 720 250" role="img" aria-label="Visueel ploegen- en materieelplanbord FlevoBike DC">
+      const backlogCol = ev.backlogBikes === 0 ? '#166534' : (ev.backlogBikes > 40 ? '#991B1B' : '#92400E');
+      const backlogBg = ev.backlogBikes === 0 ? '#DCFCE7' : (ev.backlogBikes > 40 ? '#FEE2E2' : '#FEF3C7');
+      const backlogStroke = ev.backlogBikes === 0 ? '#16A34A' : (ev.backlogBikes > 40 ? '#DC2626' : '#D97706');
+
+      return `<svg viewBox="0 0 740 392" role="img" aria-label="Zichtbare fietsenloods FlevoBike DC gekoppeld aan ploegen- en materieelplanbord">
         ${FlevoCore.svgDefs('g2', '#16A34A')}
-        <rect x="4" y="4" width="712" height="242" rx="12" fill="url(#g2-floor)" stroke="#94A3B8" stroke-width="1.6"/>
-        <rect x="4" y="4" width="712" height="242" rx="12" fill="url(#g2-grid)"/>
+        <!-- Loods-achtergrond -->
+        <rect x="4" y="4" width="732" height="384" rx="12" fill="url(#g2-floor)" stroke="#94A3B8" stroke-width="1.6"/>
+        <rect x="4" y="4" width="732" height="384" rx="12" fill="url(#g2-grid)"/>
 
+        <!-- BOVENDEEL: ZICHTBARE FIETSENLOODS PER TIJDVAK -->
         <g filter="url(#g2-sh)">
-          <rect x="14" y="14" width="216" height="222" rx="10" fill="url(#g2-paper)" stroke="${rtOk ? '#16A34A' : '#94A3B8'}" stroke-width="1.8"/>
-          <rect x="14" y="14" width="216" height="26" rx="10" fill="#334155"/>
-          <text x="122" y="31" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">1. REACHTRUCK (${ev.plannedRtHours}/8u)</text>
-          <rect x="74" y="64" width="48" height="30" rx="5" fill="#F59E0B" stroke="#92400E" stroke-width="1.2"/>
-          <rect x="82" y="50" width="28" height="16" rx="2" fill="none" stroke="#334155" stroke-width="2.2"/>
-          <rect x="122" y="46" width="6" height="52" rx="1" fill="url(#g2-steel)"/>
-          <rect x="128" y="88" width="28" height="4.5" rx="1" fill="#475569"/>
-          <rect x="132" y="66" width="22" height="20" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
-          <circle cx="85" cy="98" r="7" fill="#1E293B"/><circle cx="112" cy="98" r="7" fill="#1E293B"/>
-          <text x="122" y="112" text-anchor="middle" font-size="8.4" font-weight="700" fill="#92400E">Verplicht: RT-certificaat ✓</text>
-          <text x="122" y="200" text-anchor="middle" font-size="8.4" fill="#475569">Klik kaart onderin → klik slot</text>
+          <rect x="12" y="10" width="716" height="190" rx="10" fill="#F8FAFC" stroke="${shSum.conflicts > 0 ? '#DC2626' : (ev.backlogBikes === 0 && !shSum.missingCore ? '#16A34A' : '#64748B')}" stroke-width="2"/>
+          <!-- Loods dakbalk -->
+          <rect x="12" y="10" width="716" height="26" rx="10" fill="#1E293B"/>
+          <rect x="12" y="24" width="716" height="12" fill="#1E293B"/>
+          <text x="24" y="27" font-size="9.6" font-weight="800" fill="#FFFFFF">FLEVOBIKE DC · LIVE LOODSBEZETTING · ${shLabel}</text>
+          <rect x="412" y="15" width="142" height="16" rx="8" fill="${shSum.conflicts > 0 ? '#DC2626' : '#334155'}"/>
+          <text x="483" y="26" text-anchor="middle" font-size="7.8" font-weight="700" fill="#FFFFFF">${shSum.conflicts > 0 ? `⛔ ${shSum.conflicts} conflict(en) in ${sh}` : `RT ${shSum.rtActive ? 1 : 0}/1 · EPT ${shSum.eptActive}/2 · Ctrl ${shSum.ctrlActive ? 1 : 0}/1`}</text>
+          <rect x="562" y="15" width="156" height="16" rx="8" fill="${backlogBg}"/>
+          <text x="640" y="26" text-anchor="middle" font-size="7.8" font-weight="800" fill="${backlogCol}">${ev.backlogBikes === 0 ? '✓ Achterstand: 0 fietsen' : `⚠ Achterstand: ${ev.backlogBikes} fietsen`}</text>
         </g>
 
-        <g filter="url(#g2-sh)">
-          <rect x="244" y="14" width="232" height="222" rx="10" fill="url(#g2-paper)" stroke="${eptOk && ev.calcOk ? '#16A34A' : '#94A3B8'}" stroke-width="1.8"/>
-          <rect x="244" y="14" width="232" height="26" rx="10" fill="#0F766E"/>
-          <text x="360" y="31" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">2. ORDERPICKEN EPT · ${eptHeader}</text>
-          <rect x="304" y="70" width="32" height="24" rx="4" fill="#0F766E" stroke="#134E4A"/>
-          <line x1="308" y1="70" x2="296" y2="54" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
-          <rect x="336" y="86" width="58" height="6" rx="1" fill="#475569"/>
-          <rect x="342" y="58" width="46" height="26" rx="3" fill="url(#g2-box)" stroke="#854D0E"/>
-          ${FlevoCore.bikeMiniSvg(352, 64, '#0F766E')}
-          <circle cx="316" cy="98" r="6" fill="#1E293B"/><circle cx="386" cy="98" r="5" fill="#1E293B"/>
-          <text x="360" y="112" text-anchor="middle" font-size="8.3" font-weight="600" fill="#334155">${currentVariant().bikes} fietsen × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} m/fiets</text>
+        <!-- Gele vloermarkering tussen zones in de loods -->
+        <line x1="231" y1="42" x2="231" y2="194" stroke="#FACC15" stroke-width="2.4" stroke-dasharray="7 5"/>
+        <line x1="519" y1="42" x2="519" y2="194" stroke="#FACC15" stroke-width="2.4" stroke-dasharray="7 5"/>
+
+        <!-- ZONE 1 LOODS: HOOGBOUW STELLINGEN + RT-01 (klikbaar!) -->
+        <g class="svg-hit" role="button" tabindex="0" data-loods-slot="${rtSlot.id}" aria-label="Loods Zone 1 Reachtruck RT-01 (${sh}): ${rtP ? rtP.name : 'onbemand'}">
+          <rect x="20" y="42" width="204" height="150" rx="8" fill="${rtBad ? '#FEF2F2' : (rtP ? '#F0FDF4' : '#F1F5F9')}" stroke="${rtBad ? '#DC2626' : (selectedMoveSlot === rtSlot.id ? '#D84000' : (rtP ? '#86EFAC' : '#CBD5E1'))}" stroke-width="${(rtBad || selectedMoveSlot === rtSlot.id) ? 2 : 1.2}"/>
+          <text x="29" y="56" font-size="8.4" font-weight="800" fill="#334155">HOOGBOUW · STELLINGEN A1–D1</text>
+          <!-- Stalen fietsstelling links -->
+          <rect x="28" y="64" width="66" height="80" rx="3" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+          <rect x="28" y="64" width="4" height="80" fill="url(#g2-steel)"/>
+          <rect x="90" y="64" width="4" height="80" fill="url(#g2-steel)"/>
+          <rect x="32" y="92" width="58" height="4" fill="#D84000"/>
+          <rect x="32" y="122" width="58" height="4" fill="#D84000"/>
+          <rect x="36" y="72" width="22" height="18" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+          <rect x="62" y="72" width="22" height="18" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+          ${FlevoCore.bikeMiniSvg(35, 102, '#0F766E')}
+          ${FlevoCore.bikeMiniSvg(62, 102, '#1E3A5F')}
+          <!-- Reachtruck RT-01 in het gangpad -->
+          <g transform="translate(106, 76)">
+            <rect x="28" y="28" width="42" height="28" rx="4" fill="${rtBad ? '#EF4444' : (rtP ? '#F59E0B' : '#94A3B8')}" stroke="#334155" stroke-width="1.2"/>
+            <rect x="36" y="14" width="24" height="15" rx="2" fill="none" stroke="#334155" stroke-width="2"/>
+            <rect x="21" y="10" width="6" height="50" rx="1" fill="url(#g2-steel)"/>
+            <rect x="0" y="50" width="21" height="4.5" rx="1" fill="#475569"/>
+            <rect x="2" y="30" width="17" height="18" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+            <circle cx="38" cy="59" r="6" fill="#1E293B"/><circle cx="62" cy="59" r="6" fill="#1E293B"/>
+            <!-- Statuslamp bovenop kooi -->
+            <circle cx="48" cy="11" r="4.5" fill="${rtBad ? '#DC2626' : (rtP ? '#22C55E' : '#CBD5E1')}" stroke="#1E293B" stroke-width="1"/>
+            ${rtP ? FlevoCore.avatarSvg(79, 44, rtP.shirt, rtP.skin, !rtBad) : `<text x="79" y="45" text-anchor="middle" font-size="8.2" font-weight="800" fill="#94A3B8">STIL</text>`}
+          </g>
+          ${!rtP || rtBad ? `<text x="122" y="158" text-anchor="middle" font-size="7.8" font-weight="700" fill="#B91C1C">${rtBad ? '⛔ RT-01 geblokkeerd' : '⚠ Stellingen niet aangevuld'}</text>` : `<text x="122" y="158" text-anchor="middle" font-size="7.8" font-weight="700" fill="#166534">✓ Aanvulling actief (${rtP.name})</text>`}
+          ${loodsBadge(rtSlot, rtP, rtBad, 28, 168, 188)}
         </g>
 
+        <!-- ZONE 2 LOODS: PICKGANGEN EPT-01 & EPT-02 + ZICHTBARE ACHTERSTAND -->
+        <rect x="238" y="42" width="274" height="150" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+        <text x="247" y="56" font-size="8.4" font-weight="800" fill="#334155">PICKGANGEN · EPT-01 &amp; EPT-02 (${sh.toUpperCase()})</text>
+
+        <!-- EPT-01 voertuigvak (klikbaar!) -->
+        <g class="svg-hit" role="button" tabindex="0" data-loods-slot="${ept1Slot.id}" aria-label="Loods EPT-01 (${sh}): ${e1P ? e1P.name : 'vrij'}">
+          <rect x="244" y="62" width="128" height="84" rx="7" fill="${e1Bad ? '#FEF2F2' : (e1P ? '#F0FDF4' : '#F8FAFC')}" stroke="${e1Bad ? '#DC2626' : (selectedMoveSlot === ept1Slot.id ? '#D84000' : (e1P ? '#86EFAC' : '#CBD5E1'))}" stroke-width="${(e1Bad || selectedMoveSlot === ept1Slot.id) ? 2 : 1.1}" ${!e1P ? 'stroke-dasharray="4 3"' : ''}/>
+          <g transform="translate(254, 72)">
+            <rect x="6" y="20" width="26" height="20" rx="4" fill="${e1Bad ? '#EF4444' : (e1P ? '#0F766E' : '#94A3B8')}" stroke="#134E4A"/>
+            <line x1="10" y1="20" x2="2" y2="6" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="32" y="34" width="46" height="5" rx="1" fill="#475569"/>
+            <rect x="36" y="10" width="38" height="22" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+            ${FlevoCore.bikeMiniSvg(42, 14, '#0F766E')}
+            <circle cx="15" cy="43" r="4.8" fill="#1E293B"/><circle cx="71" cy="43" r="4" fill="#1E293B"/>
+            ${e1P ? FlevoCore.avatarSvg(96, 28, e1P.shirt, e1P.skin, !e1Bad) : `<text x="96" y="31" text-anchor="middle" font-size="7.8" font-weight="700" fill="#94A3B8">Vrij</text>`}
+          </g>
+          ${loodsBadge(ept1Slot, e1P, e1Bad, 249, 124, 118)}
+        </g>
+
+        <!-- EPT-02 voertuigvak (klikbaar!) -->
+        <g class="svg-hit" role="button" tabindex="0" data-loods-slot="${ept2Slot.id}" aria-label="Loods EPT-02 (${sh}): ${e2P ? e2P.name : 'vrij'}">
+          <rect x="378" y="62" width="128" height="84" rx="7" fill="${e2Bad ? '#FEF2F2' : (e2P ? '#F0FDF4' : '#F8FAFC')}" stroke="${e2Bad ? '#DC2626' : (selectedMoveSlot === ept2Slot.id ? '#D84000' : (e2P ? '#86EFAC' : '#CBD5E1'))}" stroke-width="${(e2Bad || selectedMoveSlot === ept2Slot.id) ? 2 : 1.1}" ${!e2P ? 'stroke-dasharray="4 3"' : ''}/>
+          <g transform="translate(388, 72)">
+            <rect x="6" y="20" width="26" height="20" rx="4" fill="${e2Bad ? '#EF4444' : (e2P ? '#0F766E' : '#94A3B8')}" stroke="#134E4A"/>
+            <line x1="10" y1="20" x2="2" y2="6" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="32" y="34" width="46" height="5" rx="1" fill="#475569"/>
+            <rect x="36" y="10" width="38" height="22" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+            ${FlevoCore.bikeMiniSvg(42, 14, '#D84000')}
+            <circle cx="15" cy="43" r="4.8" fill="#1E293B"/><circle cx="71" cy="43" r="4" fill="#1E293B"/>
+            ${e2P ? FlevoCore.avatarSvg(96, 28, e2P.shirt, e2P.skin, !e2Bad) : `<text x="96" y="31" text-anchor="middle" font-size="7.8" font-weight="700" fill="#94A3B8">Vrij</text>`}
+          </g>
+          ${loodsBadge(ept2Slot, e2P, e2Bad, 383, 124, 118)}
+        </g>
+
+        <!-- Zichtbare Orderachterstand-strook onder de EPT's -->
+        <rect x="244" y="152" width="262" height="34" rx="6" fill="${backlogBg}" stroke="${backlogStroke}" stroke-width="1.2"/>
+        ${crateCount > 0 ? backlogCratesSvg : `<text x="256" y="173" font-size="9" font-weight="800" fill="#166534">✓ Geen wachtende fietskratten</text>`}
+        <text x="500" y="166" text-anchor="end" font-size="8.2" font-weight="800" fill="${backlogCol}">${ev.backlogBikes === 0 ? 'Op schema voor docks' : `Achterstand: ${ev.backlogBikes} fietsen`}</text>
+        <text x="500" y="179" text-anchor="end" font-size="7.5" font-weight="600" fill="${backlogCol}">${ev.backlogBikes === 0 ? `${ev.plannedPickHours}u / ${ev.requiredPickHours.toFixed(1).replace('.', ',')}u gedekt` : `Nog ${ev.backlogHours.toFixed(1).replace('.', ',')} pickuur tekort`}</text>
+
+        <!-- ZONE 3 LOODS: EXPEDITIE & LAADCONTROLE (klikbaar!) -->
+        <g class="svg-hit" role="button" tabindex="0" data-loods-slot="${ctrlSlot.id}" aria-label="Loods Expeditie & Laadcontrole (${sh}): ${crP ? crP.name : 'onbemand'}">
+          <rect x="526" y="42" width="194" height="150" rx="8" fill="${crBad ? '#FEF2F2' : (crP ? '#F0FDF4' : '#F1F5F9')}" stroke="${crBad ? '#DC2626' : (selectedMoveSlot === ctrlSlot.id ? '#D84000' : (crP ? '#86EFAC' : '#CBD5E1'))}" stroke-width="${(crBad || selectedMoveSlot === ctrlSlot.id) ? 2 : 1.2}"/>
+          <text x="535" y="56" font-size="8.4" font-weight="800" fill="#334155">EXPEDITIE · DOCKS 1–3</text>
+          <!-- Paktafel + scanner + wachtrij -->
+          <rect x="538" y="108" width="110" height="22" rx="3" fill="url(#g2-wood)" stroke="#78350F"/>
+          <rect x="548" y="88" width="28" height="20" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
+          <rect x="582" y="90" width="20" height="18" rx="2" fill="#FFFFFF" stroke="#334155"/>
+          <rect x="608" y="92" width="16" height="15" rx="2" fill="#334155"/>
+          <rect x="610" y="94" width="12" height="6" rx="1" fill="url(#g2-lcd)"/>
+          <!-- Dockdeur rechts -->
+          <rect x="664" y="66" width="46" height="72" rx="4" fill="#334155"/>
+          <rect x="670" y="74" width="34" height="56" rx="2" fill="#CBD5E1"/>
+          <text x="687" y="104" text-anchor="middle" font-size="8" font-weight="800" fill="#1E293B">D1–3</text>
+          <circle cx="702" cy="72" r="4" fill="${crBad || !crP ? '#EF4444' : '#22C55E'}"/>
+          ${crP ? FlevoCore.avatarSvg(642, 86, crP.shirt, crP.skin, !crBad) : `<text x="638" y="88" text-anchor="middle" font-size="8" font-weight="800" fill="#94A3B8">LEEG</text>`}
+          <text x="623" y="158" text-anchor="middle" font-size="7.8" font-weight="700" fill="${(!crP || crBad) ? '#B91C1C' : '#166534'}">${crBad ? '⛔ Niet bevoegd voor controle' : (crP ? '✓ Pakbon- & laadcontrole actief' : '⚠ Wachtrij bij expeditiebalie')}</text>
+          ${loodsBadge(ctrlSlot, crP, crBad, 534, 168, 178)}
+        </g>
+
+        <!-- Rode conflictboog bij DUBBELBOEKEN in het zichtbare tijdvak -->
+        ${doubleLinesSvg}
+
+        <!-- ONDERDEEL: COMPACT PLANBORD PER WERKSTATION (OCHTEND + MIDDAG) -->
         <g filter="url(#g2-sh)">
-          <rect x="490" y="14" width="216" height="222" rx="10" fill="url(#g2-paper)" stroke="${ctrlOk ? '#16A34A' : '#94A3B8'}" stroke-width="1.8"/>
-          <rect x="490" y="14" width="216" height="26" rx="10" fill="#1E3A5F"/>
-          <text x="598" y="31" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">3. VERZENDKLAAR (${ev.plannedCtrlHours}/8u)</text>
-          <rect x="540" y="74" width="116" height="24" rx="3" fill="url(#g2-wood)" stroke="#78350F"/>
-          <rect x="554" y="52" width="32" height="22" rx="2" fill="url(#g2-box)" stroke="#854D0E"/>
-          <rect x="596" y="54" width="22" height="20" rx="2" fill="#FFFFFF" stroke="#334155"/>
-          <rect x="626" y="58" width="18" height="16" rx="2" fill="#334155"/>
-          <rect x="629" y="61" width="12" height="7" rx="1" fill="url(#g2-lcd)"/>
-          <text x="598" y="112" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1E40AF">Vereist: Laadcontrole ✓</text>
-          <text x="598" y="200" text-anchor="middle" font-size="8.4" fill="#475569">4u effectief/shift (incl. pauze)</text>
+          <!-- Kolom 1: Reachtruck -->
+          <rect x="16" y="210" width="212" height="170" rx="10" fill="url(#g2-paper)" stroke="${rtOkDay ? '#16A34A' : '#94A3B8'}" stroke-width="1.6"/>
+          <rect x="16" y="210" width="212" height="24" rx="10" fill="#334155"/>
+          <rect x="16" y="224" width="212" height="10" fill="#334155"/>
+          <text x="122" y="226" text-anchor="middle" font-size="9.4" font-weight="800" fill="#FFFFFF">1. REACHTRUCK RT-01 (${ev.plannedRtHours}/8u)</text>
+          <text x="122" y="248" text-anchor="middle" font-size="8" font-weight="700" fill="#92400E">Verplicht: RT-certificaat ✓</text>
+          <text x="122" y="336" text-anchor="middle" font-size="7.9" fill="#475569">Klik bezet vak → klik doelvak</text>
+          <text x="122" y="349" text-anchor="middle" font-size="7.9" fill="#475569">om ploeg direct te herverdelen</text>
+
+          <!-- Kolom 2: Orderpicken EPT -->
+          <rect x="236" y="210" width="278" height="170" rx="10" fill="url(#g2-paper)" stroke="${eptOkDay && ev.calcOk ? '#16A34A' : '#94A3B8'}" stroke-width="1.6"/>
+          <rect x="236" y="210" width="278" height="24" rx="10" fill="#0F766E"/>
+          <rect x="236" y="224" width="278" height="10" fill="#0F766E"/>
+          <text x="375" y="226" text-anchor="middle" font-size="9.4" font-weight="800" fill="#FFFFFF">2. ORDERPICKEN EPT · ${eptHeader}</text>
+          <text x="308" y="248" text-anchor="middle" font-size="7.9" font-weight="700" fill="#0F766E">EPT-01 (Ocht / Mid)</text>
+          <text x="442" y="248" text-anchor="middle" font-size="7.9" font-weight="700" fill="#0F766E">EPT-02 (Ocht / Mid)</text>
+
+          <!-- Kolom 3: Verzendklaar -->
+          <rect x="522" y="210" width="208" height="170" rx="10" fill="url(#g2-paper)" stroke="${ctrlOkDay ? '#16A34A' : '#94A3B8'}" stroke-width="1.6"/>
+          <rect x="522" y="210" width="208" height="24" rx="10" fill="#1E3A5F"/>
+          <rect x="522" y="224" width="208" height="10" fill="#1E3A5F"/>
+          <text x="626" y="226" text-anchor="middle" font-size="9.4" font-weight="800" fill="#FFFFFF">3. VERZENDKLAAR (${ev.plannedCtrlHours}/8u)</text>
+          <text x="626" y="248" text-anchor="middle" font-size="8" font-weight="700" fill="#1E40AF">Vereist: Laadcontrole (Ctrl ✓)</text>
+          <text x="626" y="336" text-anchor="middle" font-size="7.9" fill="#475569">4u effectief/shift (incl. pauze)</text>
+          <text x="626" y="349" text-anchor="middle" font-size="7.9" fill="#475569">${currentVariant().bikes} fietsen × ${ev.layout.avgPickMin.toFixed(1).replace('.', ',')} m/fiets</text>
         </g>
 
         ${slotsSvg}
@@ -2338,19 +2722,35 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       const ev = evaluate();
       const hasSafety = ev.safetyIssues.length > 0;
       const letters = ['A', 'B', 'C', 'D'];
+      const moveSlotObj = selectedMoveSlot ? SLOTS.find(s => s.id === selectedMoveSlot) : null;
+      const movePerson = (moveSlotObj && assignments[moveSlotObj.id]) ? ev.staffMap[assignments[moveSlotObj.id]] : null;
 
       const staffTrayHtml = ev.staff.map(p => {
         const isSel = selectedStaffId === p.id;
-        const usedShifts = SLOTS.filter(sl => assignments[sl.id] === p.id).map(sl => sl.shift === 'ochtend' ? 'O' : 'M');
+        const oList = ev.slotUsageByStaffShift.ochtend[p.id] || [];
+        const mList = ev.slotUsageByStaffShift.middag[p.id] || [];
+
+        const shiftBadge = (shName, code, list) => {
+          const canWork = p.avail.includes(shName);
+          if (!canWork && list.length > 0) return `<span class="pill pill-danger" style="font-size:0.68rem;padding:1px 6px;">⛔ ${code}: n.b.!</span>`;
+          if (!canWork) return `<span class="pill" style="font-size:0.68rem;padding:1px 6px;opacity:0.75;">${code}: n.b.</span>`;
+          if (list.length > 1) return `<span class="pill pill-danger" style="font-size:0.68rem;padding:1px 6px;">⚡ ${code}: Dubbel!</span>`;
+          if (list.length === 1) return `<span class="pill pill-ok" style="font-size:0.68rem;padding:1px 6px;">${code}: ${list[0].veh}</span>`;
+          return `<span class="pill" style="font-size:0.68rem;padding:1px 6px;">${code}: vrij</span>`;
+        };
+
         return `<button type="button" class="token-card ${isSel ? 'selected' : ''}" draggable="true" data-staff-token="${p.id}" aria-pressed="${isSel ? 'true' : 'false'}">
-          <div class="token-title"><span>${p.name} <span style="font-weight:500;color:var(--text-muted);font-size:0.78rem;">(${p.role})</span></span><span class="pill">€${p.rate}/u</span></div>
+          <div class="token-title"><span>${p.name} <span style="font-weight:500;color:var(--text-muted);font-size:0.76rem;">(${p.role})</span></span><span class="pill">€${p.rate}/u</span></div>
           <div class="row-wrap" style="gap:4px;">
-            ${p.rt ? '<span class="pill pill-ok" style="font-size:0.7rem;padding:1px 6px;">RT ✓</span>' : '<span class="pill" style="font-size:0.7rem;padding:1px 6px;">Geen RT</span>'}
-            ${p.ctrl ? '<span class="pill pill-info" style="font-size:0.7rem;padding:1px 6px;">Ctrl ✓</span>' : ''}
-            <span style="font-size:0.73rem;color:var(--text-muted);">${p.avail.length === 2 ? 'O+M' : 'Alleen O'}</span>
+            ${p.rt ? '<span class="pill pill-ok" style="font-size:0.68rem;padding:1px 6px;">RT ✓</span>' : '<span class="pill" style="font-size:0.68rem;padding:1px 6px;">Geen RT</span>'}
+            ${p.ctrl ? '<span class="pill pill-info" style="font-size:0.68rem;padding:1px 6px;">Ctrl ✓</span>' : ''}
           </div>
-          <div style="font-size:0.75rem;font-weight:700;color:${isSel ? '#D84000' : '#475569'};">
-            ${isSel ? '→ Klik een vak op het bord' : (usedShifts.length ? `Ingepland: ${usedShifts.join('+')}` : 'Klik of sleep naar post')}
+          <div class="row-wrap" style="gap:4px;margin-top:2px;">
+            ${shiftBadge('ochtend', 'O', oList)}
+            ${shiftBadge('middag', 'M', mList)}
+          </div>
+          <div style="font-size:0.72rem;font-weight:700;color:${isSel ? '#D84000' : '#475569'};">
+            ${isSel ? '→ Klik een post op bord of loods' : 'Klik of sleep naar tijdvak'}
           </div>
         </button>`;
       }).join('');
@@ -2371,10 +2771,17 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
 
       const stepsHtml = FlevoCore.stepListHtml([
         { label: `EPT-shifts berekenen (${ev.calcOk ? `${ev.requiredShifts}×4u ✓` : 'open'})`, done: ev.calcOk, active: !ev.calcOk, errors: stepErrors.calc },
-        { label: `Reachtruck (8u, RT ✓)`, done: ev.plannedRtHours >= 8 && !hasSafety, active: ev.calcOk && ev.plannedRtHours < 8, danger: ev.safetyIssues.some(x => x.includes('RT')), errors: stepErrors.rt },
-        { label: `EPT (${ev.plannedPickHours}u), Ctrl (${ev.plannedCtrlHours}/8u) & budget ≤ €${ev.effectiveBudget}`, done: ev.plannedPickHours >= ev.requiredPickHours && ev.plannedCtrlHours >= 8 && ev.totalCost <= ev.effectiveBudget, active: ev.plannedRtHours >= 8 && (ev.plannedPickHours < ev.requiredPickHours || ev.plannedCtrlHours < 8 || ev.totalCost > ev.effectiveBudget), errors: stepErrors.ept },
-        { label: `Vloergesprek & taakkaart ${v.coaching.person}`, done: ev.coachingOk && ev.taskCardOk, active: ev.plannedCtrlHours >= 8 && !(ev.coachingOk && ev.taskCardOk), danger: ev.safetyIssues.some(x => x.includes('begeleiding')), errors: stepErrors.coach }
+        { label: `Reachtruck RT-01 (8u, RT ✓) & 0 conflicten`, done: ev.plannedRtHours >= 8 && !hasSafety, active: ev.calcOk && (ev.plannedRtHours < 8 || hasSafety), danger: hasSafety && !ev.safetyIssues.every(x => x.includes('begeleiding')), errors: stepErrors.rt },
+        { label: `Achterstand 0 fietsen (${ev.backlogBikes} open), Ctrl (${ev.plannedCtrlHours}/8u) & ≤ €${ev.effectiveBudget}`, done: ev.backlogBikes === 0 && ev.plannedCtrlHours >= 8 && ev.totalCost <= ev.effectiveBudget, active: ev.plannedRtHours >= 8 && (ev.backlogBikes > 0 || ev.plannedCtrlHours < 8 || ev.totalCost > ev.effectiveBudget), errors: stepErrors.ept },
+        { label: `Vloergesprek & taakkaart ${v.coaching.person}`, done: ev.coachingOk && ev.taskCardOk, active: ev.backlogBikes === 0 && ev.plannedCtrlHours >= 8 && !(ev.coachingOk && ev.taskCardOk), danger: ev.safetyIssues.some(x => x.includes('begeleiding')), errors: stepErrors.coach }
       ]);
+
+      const shDot = sh => {
+        const s = ev.shiftSummary[sh];
+        if (s.conflicts > 0) return '🔴';
+        if (s.missingCore) return '🟠';
+        return '🟢';
+      };
 
       container.innerHTML = `
         <div class="workbench-split ${zoomed ? 'is-zoomed' : ''}">
@@ -2393,19 +2800,36 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
               </div>
             </section>
 
-            <section class="bench-frame" aria-label="Visueel ploegen- en materieelplanbord">
+            <section class="bench-frame" aria-label="Zichtbare fietsenloods en ploegenplanbord">
               <div class="bench-strip">
-                <span class="bench-kicker">Werkplek A · Ploegen- &amp; Materieelplanbord</span>
+                <span class="bench-kicker">Werkplek A · Live Fietsenloods &amp; Ploegenplanbord</span>
                 <div class="row-wrap">
+                  <button type="button" class="btn btn-sm ${viewShift === 'ochtend' ? 'btn-primary' : ''}" data-view-shift="ochtend" aria-pressed="${viewShift === 'ochtend' ? 'true' : 'false'}">${shDot('ochtend')} Ochtend (08–12)</button>
+                  <button type="button" class="btn btn-sm ${viewShift === 'middag' ? 'btn-primary' : ''}" data-view-shift="middag" aria-pressed="${viewShift === 'middag' ? 'true' : 'false'}">${shDot('middag')} Middag (12:30–16:30)</button>
                   <button type="button" class="btn btn-sm btn-practice" id="g2-practice" aria-pressed="${practiceMode ? 'true' : 'false'}">${practiceMode ? '🧪 Proefpoging: AAN' : '🧪 Proefpoging: uit'}</button>
                   <button type="button" class="btn btn-sm btn-toggle" id="g2-zoom" aria-pressed="${zoomed ? 'true' : 'false'}">${zoomed ? 'Verkleinen' : 'Vergroten'}</button>
                 </div>
               </div>
-              <div class="bench-canvas">${renderPlanboardSvg(ev)}</div>
+              <div class="bench-canvas">${renderWarehouseAndBoardSvg(ev)}</div>
               <div class="bench-tray stack-xs">
+                ${moveSlotObj && movePerson ? `
+                  <div class="feedback-box feedback-info" style="padding:8px 11px;">
+                    <span class="fb-icon" aria-hidden="true">⇄</span>
+                    <div style="flex:1;" class="row-between">
+                      <span><strong>Herverdelen:</strong> ${FlevoCore.escapeHtml(movePerson.name)} vanaf <em>${FlevoCore.escapeHtml(moveSlotObj.label)}</em> — klik een ander vak om te verplaatsen of om te ruilen.</span>
+                      <div class="row-wrap">
+                        <button type="button" class="btn btn-sm" id="g2-unassign">Post vrijmaken</button>
+                        <button type="button" class="btn btn-sm" id="g2-cancel-move">Annuleren</button>
+                      </div>
+                    </div>
+                  </div>` : ''}
                 <div class="row-between">
-                  <strong style="font-size:0.88rem;">Medewerker-magneetkaarten (klik of sleep naar een post)</strong>
-                  <button type="button" class="btn btn-sm" id="g2-clear">Bord legen</button>
+                  <strong style="font-size:0.86rem;">Medewerkers &amp; beschikbaarheid (klik of sleep naar post · klik bezet vak om te herverdelen)</strong>
+                  <div class="row-wrap">
+                    <button type="button" class="btn btn-sm" data-swap-ept2="1" title="Wissel het tweede EPT-voertuig tussen Ochtend en Middag">⇄ EPT-02 O↔M</button>
+                    <button type="button" class="btn btn-sm" id="g2-reset-start">↺ Startbezetting</button>
+                    <button type="button" class="btn btn-sm" id="g2-clear">Bord legen</button>
+                  </div>
                 </div>
                 <div class="tray-grid">${staffTrayHtml}</div>
               </div>
@@ -2459,11 +2883,21 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
 
             <div class="safety-strip" role="note">
               <span aria-hidden="true">⚠</span>
-              <div><strong>Veiligheid &amp; Arbo:</strong> Alleen RT-gecertificeerden op de reachtruck, geen dubbele shifts, verplichte pauze en altijd veilig aansturen op PBM.</div>
+              <div><strong>Veiligheid &amp; Arbo:</strong> Alleen RT-gecertificeerden op RT-01, geen dubbelboekingen in een tijdvak, verplichte pauze en altijd veilig aansturen op PBM.</div>
             </div>
 
             <div class="card card-tight stack-sm">
               <div class="kpi-mini-grid">
+                <div class="kpi-tile ${ev.backlogBikes === 0 ? 'is-ok' : (ev.backlogBikes > 40 ? 'is-danger' : 'is-warn')}">
+                  <div class="kpi-label">Orderachterstand</div>
+                  <div class="kpi-value">${ev.backlogBikes} fietsen</div>
+                  <div class="kpi-sub">${ev.backlogBikes === 0 ? 'Op schema ✓' : `${ev.backlogHours.toFixed(1).replace('.', ',')}u tekort`}</div>
+                </div>
+                <div class="kpi-tile ${ev.safetyIssues.length === 0 ? 'is-ok' : 'is-danger'}">
+                  <div class="kpi-label">Conflicten</div>
+                  <div class="kpi-value">${ev.safetyIssues.length}</div>
+                  <div class="kpi-sub">${ev.safetyIssues.length === 0 ? 'Veilig & vrij' : 'Herstel vereist'}</div>
+                </div>
                 <div class="kpi-tile ${ev.totalCost <= ev.effectiveBudget && ev.totalCost > 0 ? 'is-ok' : (ev.totalCost > ev.effectiveBudget ? 'is-danger' : '')}">
                   <div class="kpi-label">Scherp piekbudget</div>
                   <div class="kpi-value">€ ${ev.totalCost} / € ${ev.effectiveBudget}</div>
@@ -2485,12 +2919,12 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
               </div>
 
               <div class="stack-xs" style="padding-top:4px;">
-                <button type="button" class="btn btn-primary" id="g2-check" ${hasSafety ? 'disabled title="Herstel eerst de veiligheidsblokkade"' : ''}>
+                <button type="button" class="btn btn-primary" id="g2-check" ${hasSafety ? 'disabled title="Herstel eerst de veiligheids- of roosterfout"' : ''}>
                   ${finished ? '✓ Rooster & begeleiding bevestigd' : (practiceMode ? '🧪 Proefcheck (telt niet mee)' : 'Controleer rooster & begeleiding')}
                 </button>
                 <button type="button" class="btn btn-sm" id="g2-retry">↻ Opnieuw (nieuwe variant)</button>
               </div>
-              ${hasSafety ? '<div style="font-size:0.8rem;color:var(--status-danger);font-weight:700;">⛔ Bevestigen geblokkeerd tot elke veiligheids- of roosterfout is hersteld.</div>' : ''}
+              ${hasSafety ? '<div style="font-size:0.8rem;color:var(--status-danger);font-weight:700;">⛔ Bevestigen geblokkeerd tot elk conflict en elke veiligheidsfout is hersteld.</div>' : ''}
             </div>
           </aside>
         </div>
@@ -2499,19 +2933,44 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       container.querySelectorAll('[data-calc-shift]').forEach(btn => {
         btn.onclick = () => confirmCalc(parseInt(btn.getAttribute('data-calc-shift'), 10));
       });
+      container.querySelectorAll('[data-view-shift]').forEach(btn => {
+        btn.onclick = () => { viewShift = btn.getAttribute('data-view-shift'); FlevoCore.Sound.click(); render(); };
+      });
       container.querySelectorAll('[data-staff-token]').forEach(btn => {
         const sid = btn.getAttribute('data-staff-token');
-        btn.onclick = () => { selectedStaffId = (selectedStaffId === sid) ? null : sid; FlevoCore.Sound.click(); render(); };
-        btn.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', sid); selectedStaffId = sid; });
+        btn.onclick = () => { selectedMoveSlot = null; selectedStaffId = (selectedStaffId === sid) ? null : sid; FlevoCore.Sound.click(); render(); };
+        btn.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', sid); selectedStaffId = sid; selectedMoveSlot = null; });
       });
-      container.querySelectorAll('[data-board-slot]').forEach(slotEl => {
-        const slotId = slotEl.getAttribute('data-board-slot');
-        const act = () => { if (selectedStaffId) placeStaffOnSlot(slotId, selectedStaffId); else if (assignments[slotId]) placeStaffOnSlot(slotId, ''); };
-        slotEl.addEventListener('dragover', e => e.preventDefault());
-        slotEl.addEventListener('drop', e => { e.preventDefault(); const sid = e.dataTransfer.getData('text/plain') || selectedStaffId; if (sid) placeStaffOnSlot(slotId, sid); });
-        slotEl.onclick = act;
-        slotEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } };
-      });
+      const bindSlotTarget = (el, slotId) => {
+        el.addEventListener('dragover', e => e.preventDefault());
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const sid = e.dataTransfer.getData('text/plain') || selectedStaffId;
+          if (sid) placeStaffOnSlot(slotId, sid);
+        });
+        el.onclick = () => handleSlotInteraction(slotId);
+        el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSlotInteraction(slotId); } };
+      };
+      container.querySelectorAll('[data-board-slot]').forEach(el => bindSlotTarget(el, el.getAttribute('data-board-slot')));
+      container.querySelectorAll('[data-loods-slot]').forEach(el => bindSlotTarget(el, el.getAttribute('data-loods-slot')));
+
+      const swapEpt2Btn = container.querySelector('[data-swap-ept2]');
+      if (swapEpt2Btn) swapEpt2Btn.onclick = swapEpt2VehicleAcrossShifts;
+      const unassignBtn = container.querySelector('#g2-unassign');
+      if (unassignBtn && selectedMoveSlot) unassignBtn.onclick = () => placeStaffOnSlot(selectedMoveSlot, '');
+      const cancelMoveBtn = container.querySelector('#g2-cancel-move');
+      if (cancelMoveBtn) cancelMoveBtn.onclick = () => { selectedMoveSlot = null; FlevoCore.Sound.click(); render(); };
+      const resetStartBtn = container.querySelector('#g2-reset-start');
+      if (resetStartBtn) resetStartBtn.onclick = () => {
+        const cur = currentVariant();
+        assignments = Object.assign({}, cur.initialAssignments);
+        viewShift = cur.defaultViewShift || 'ochtend';
+        selectedStaffId = null; selectedMoveSlot = null; finished = false;
+        FlevoCore.Sound.click();
+        lastFeedback = { kind: 'info', title: 'Startbezetting hersteld', text: cur.startNotice };
+        render();
+      };
+
       container.querySelectorAll('[data-coach-round]').forEach(btn => {
         btn.onclick = () => handleCoaching(parseInt(btn.getAttribute('data-coach-round'), 10), btn.getAttribute('data-coach-opt'));
       });
@@ -2526,16 +2985,20 @@ body.is-embed .app-main { padding: 10px 12px 18px; }
       const pracBtn = container.querySelector('#g2-practice');
       if (pracBtn) pracBtn.onclick = () => { practiceMode = !practiceMode; FlevoCore.Sound.click(); render(); };
       const clearBtn = container.querySelector('#g2-clear');
-      if (clearBtn) clearBtn.onclick = () => { assignments = {}; selectedStaffId = null; finished = false; FlevoCore.Sound.click(); render(); };
+      if (clearBtn) clearBtn.onclick = () => { assignments = {}; selectedStaffId = null; selectedMoveSlot = null; finished = false; FlevoCore.Sound.click(); render(); };
       const checkBtn = container.querySelector('#g2-check');
       if (checkBtn) checkBtn.onclick = checkAll;
       const retryBtn = container.querySelector('#g2-retry');
       if (retryBtn) retryBtn.onclick = () => {
         variantIndex = (variantIndex + 1) % VARIANTS.length;
-        calcShifts = null; calcConfirmed = false; assignments = {}; selectedStaffId = null;
+        const nv = currentVariant();
+        viewShift = nv.defaultViewShift || 'ochtend';
+        calcShifts = null; calcConfirmed = false;
+        assignments = Object.assign({}, nv.initialAssignments);
+        selectedStaffId = null; selectedMoveSlot = null;
         coachingChoice = [null, null]; taskCard = { prio: '', check: '' }; initCoachingShuffle();
         errors = 0; stepErrors = { calc: 0, rt: 0, ept: 0, coach: 0 }; finished = false;
-        lastFeedback = { kind: 'info', title: 'Nieuwe variant gestart', text: `${currentVariant().label}. Bereken eerst het benodigde aantal EPT-shifts.` };
+        lastFeedback = { kind: 'info', title: `Nieuwe variant gestart · ${nv.label}`, text: nv.startNotice };
         FlevoCore.Sound.click(); render();
       };
     }
